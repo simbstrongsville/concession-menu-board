@@ -15,6 +15,7 @@
 defined( 'ABSPATH' ) || exit;
 
 define( 'CMB_SALES_CACHE_SECONDS', 15 );
+define( 'CMB_SALES_BUCKET_MINUTES', 5 );
 
 // Registered before the screens' catch-all /menu-board/<slug>/ rule.
 add_action(
@@ -108,19 +109,14 @@ add_action(
 					return current_user_can( CMB_CAP_SALES ) || cmb_sales_key_ok( $request->get_param( 'key' ) );
 				},
 				'args'                => array(
-					'date'     => array(
+					'date' => array(
 						'type'    => 'string',
 						'default' => '',
 						'pattern' => '^(\d{4}-\d{2}-\d{2})?$',
 					),
-					'key'      => array(
+					'key'  => array(
 						'type'    => 'string',
 						'default' => '',
-					),
-					'location' => array(
-						'type'    => 'string',
-						'default' => 'board',
-						'pattern' => '^[A-Za-z0-9_-]{1,64}$',
 					),
 				),
 			)
@@ -129,7 +125,7 @@ add_action(
 );
 
 function cmb_rest_sales( WP_REST_Request $request ) {
-	$summary = cmb_sales_summary( (string) $request['date'], (string) $request['location'] );
+	$summary = cmb_sales_summary( (string) $request['date'] );
 	if ( is_wp_error( $summary ) ) {
 		$summary->add_data( array( 'status' => 502 ) );
 		return $summary;
@@ -156,27 +152,15 @@ function cmb_sales_locations() {
 }
 
 /**
- * Location choices for the page. "board" = the locations picked in settings
- * (every location when none are picked).
+ * The Square locations the tally covers: the ones picked in settings for the
+ * board, or every active location when none are picked (Square allows 10 per
+ * search). The tally is for the concession stand only, so there is no choice.
  */
-function cmb_sales_location_choices( array $locations ) {
+function cmb_sales_location_ids( array $locations ) {
 	$settings = cmb_settings();
 	$board    = array_values( array_filter( (array) $settings['location_ids'] ) );
-	$names    = array();
-	foreach ( $locations as $loc ) {
-		$names[ $loc['id'] ] = $loc['name'];
-	}
-	$board_names = array();
-	foreach ( $board as $id ) {
-		$board_names[] = isset( $names[ $id ] ) ? $names[ $id ] : $id;
-	}
-	$choices = array();
 	if ( $board ) {
-		$choices[] = array(
-			'key'   => 'board',
-			'label' => implode( ' + ', $board_names ),
-			'ids'   => $board,
-		);
+		return array_slice( $board, 0, 10 );
 	}
 	$active = array();
 	foreach ( $locations as $loc ) {
@@ -184,56 +168,29 @@ function cmb_sales_location_choices( array $locations ) {
 			$active[] = $loc['id'];
 		}
 	}
-	if ( count( $active ) > 1 || ! $board ) {
-		$choices[] = array(
-			'key'   => 'all',
-			'label' => __( 'All locations', 'concession-menu-board' ),
-			'ids'   => array_slice( $active, 0, 10 ), // Square allows 10 per search.
-		);
-	}
-	foreach ( $locations as $loc ) {
-		if ( 'INACTIVE' === $loc['status'] || ( 1 === count( $board ) && $board[0] === $loc['id'] ) ) {
-			continue;
-		}
-		$choices[] = array(
-			'key'   => $loc['id'],
-			'label' => $loc['name'],
-			'ids'   => array( $loc['id'] ),
-		);
-	}
-	return $choices;
+	return array_slice( $active, 0, 10 );
 }
 
 /**
  * Totals for one day.
  *
- * @param string $date     YYYY-MM-DD in the location's time zone; '' = today.
- * @param string $location 'board', 'all' or a Square location id.
+ * @param string $date YYYY-MM-DD in the location's time zone; '' = today.
  * @return array|WP_Error
  */
-function cmb_sales_summary( $date, $location = 'board' ) {
+function cmb_sales_summary( $date ) {
 	$locations = cmb_sales_locations();
 	if ( is_wp_error( $locations ) ) {
 		return $locations;
 	}
-	$choices = cmb_sales_location_choices( $locations );
-	$choice  = null;
-	foreach ( $choices as $c ) {
-		if ( $c['key'] === $location ) {
-			$choice = $c;
-		}
-	}
-	if ( ! $choice ) {
-		$choice = $choices ? $choices[0] : null;
-	}
-	if ( ! $choice || ! $choice['ids'] ) {
+	$ids = cmb_sales_location_ids( $locations );
+	if ( ! $ids ) {
 		return new WP_Error( 'cmb_no_locations', __( 'No Square locations found.', 'concession-menu-board' ) );
 	}
 
 	// Day boundaries in the location's own time zone.
 	$tz_name = '';
 	foreach ( $locations as $loc ) {
-		if ( $loc['id'] === $choice['ids'][0] && ! empty( $loc['timezone'] ) ) {
+		if ( $loc['id'] === $ids[0] && ! empty( $loc['timezone'] ) ) {
 			$tz_name = $loc['timezone'];
 		}
 	}
@@ -254,10 +211,9 @@ function cmb_sales_summary( $date, $location = 'board' ) {
 	}
 	$end = $start->modify( '+1 day' );
 
-	$cache_key = 'cmb_sales_' . md5( $date . '|' . implode( ',', $choice['ids'] ) );
+	$cache_key = 'cmb_sales2_' . md5( $date . '|' . implode( ',', $ids ) );
 	$cached    = get_transient( $cache_key );
 	if ( is_array( $cached ) ) {
-		$cached['choices'] = cmb_sales_public_choices( $choices );
 		return $cached;
 	}
 
@@ -266,7 +222,7 @@ function cmb_sales_summary( $date, $location = 'board' ) {
 	$pages  = 0;
 	do {
 		$body = array(
-			'location_ids' => $choice['ids'],
+			'location_ids' => $ids,
 			'limit'        => 500,
 			'query'        => array(
 				'filter' => array(
@@ -298,33 +254,35 @@ function cmb_sales_summary( $date, $location = 'board' ) {
 		$pages++;
 	} while ( $cursor && $pages < 50 );
 
-	$summary = cmb_sales_tally( $orders );
+	$summary = cmb_sales_tally( $orders, $tz );
 
 	$summary['date']        = $date;
 	$summary['is_today']    = $date === $today;
 	$summary['today']       = $today;
 	$summary['timezone']    = $tz->getName();
-	$summary['location']    = $choice['key'];
-	$summary['location_label'] = $choice['label'];
+	$summary['bucket_minutes'] = CMB_SALES_BUCKET_MINUTES;
 	$summary['fetched_at']  = gmdate( 'c' );
 	$summary['refresh_seconds'] = CMB_SALES_CACHE_SECONDS;
 
 	// Past days don't change much: keep them longer.
 	set_transient( $cache_key, $summary, $summary['is_today'] ? CMB_SALES_CACHE_SECONDS : 5 * MINUTE_IN_SECONDS );
-	$summary['choices'] = cmb_sales_public_choices( $choices );
 	return $summary;
 }
 
-function cmb_sales_public_choices( array $choices ) {
-	return array_map(
-		function ( $c ) {
-			return array(
-				'key'   => $c['key'],
-				'label' => $c['label'],
-			);
-		},
-		$choices
-	);
+/**
+ * Which 5-minute slot of the day (0 = 12:00-12:05 AM) a Square time falls in,
+ * in the location's time zone. -1 when the time is missing or unreadable.
+ */
+function cmb_sales_bucket( $iso, DateTimeZone $tz ) {
+	if ( ! is_string( $iso ) || '' === $iso ) {
+		return -1;
+	}
+	try {
+		$t = ( new DateTimeImmutable( $iso ) )->setTimezone( $tz );
+	} catch ( Exception $e ) {
+		return -1;
+	}
+	return intdiv( (int) $t->format( 'G' ) * 60 + (int) $t->format( 'i' ), CMB_SALES_BUCKET_MINUTES );
 }
 
 function cmb_sales_money( $m ) {
@@ -333,8 +291,12 @@ function cmb_sales_money( $m ) {
 
 /**
  * Add up a list of Square orders. Amounts are in cents.
+ *
+ * Each product also gets "times": [[slot, qty], ...] for the 5-minute slots
+ * it sold in (see cmb_sales_bucket()), for the timeline graph.
  */
-function cmb_sales_tally( array $orders ) {
+function cmb_sales_tally( array $orders, $tz = null ) {
+	$tz = $tz instanceof DateTimeZone ? $tz : wp_timezone();
 	$out = array(
 		'orders'    => 0,
 		'items_sold' => 0,
@@ -351,7 +313,7 @@ function cmb_sales_tally( array $orders ) {
 	$refund_seen  = array();
 	$variation_ids = array();
 
-	$add_item = function ( $li, $sign ) use ( &$items, &$variation_ids ) {
+	$add_item = function ( $li, $sign, $slot ) use ( &$items, &$variation_ids ) {
 		$qty = isset( $li['quantity'] ) ? (float) $li['quantity'] : 0;
 		if ( $qty <= 0 ) {
 			return 0;
@@ -368,7 +330,11 @@ function cmb_sales_tally( array $orders ) {
 				'name'  => $name,
 				'qty'   => 0,
 				'cents' => 0,
+				'times' => array(),
 			);
+		}
+		if ( $slot >= 0 ) {
+			$items[ $key ]['times'][ $slot ] = ( isset( $items[ $key ]['times'][ $slot ] ) ? $items[ $key ]['times'][ $slot ] : 0 ) + $sign * $qty;
 		}
 		$items[ $key ]['qty']   += $sign * $qty;
 		$items[ $key ]['cents'] += $sign * cmb_sales_money( isset( $li['total_money'] ) ? $li['total_money'] : array() );
@@ -379,6 +345,7 @@ function cmb_sales_tally( array $orders ) {
 	};
 
 	foreach ( $orders as $order ) {
+		$slot  = cmb_sales_bucket( isset( $order['closed_at'] ) ? $order['closed_at'] : '', $tz );
 		$lines = isset( $order['line_items'] ) ? $order['line_items'] : array();
 		if ( $lines ) {
 			$out['orders']++;
@@ -387,12 +354,12 @@ function cmb_sales_tally( array $orders ) {
 			}
 		}
 		foreach ( $lines as $li ) {
-			$out['items_sold'] += $add_item( $li, 1 );
+			$out['items_sold'] += $add_item( $li, 1, $slot );
 		}
 		// Items handed back in an itemized refund.
 		foreach ( isset( $order['returns'] ) ? $order['returns'] : array() as $ret ) {
 			foreach ( isset( $ret['return_line_items'] ) ? $ret['return_line_items'] : array() as $li ) {
-				$out['items_sold'] += $add_item( $li, -1 );
+				$out['items_sold'] += $add_item( $li, -1, $slot );
 			}
 		}
 		foreach ( isset( $order['tenders'] ) ? $order['tenders'] : array() as $t ) {
@@ -462,6 +429,15 @@ function cmb_sales_tally( array $orders ) {
 		}
 	);
 	foreach ( $items as &$i ) {
+		ksort( $i['times'] );
+		$times = array();
+		foreach ( $i['times'] as $slot => $q ) {
+			$q = round( $q, 3 );
+			if ( 0 != $q ) { // phpcs:ignore Universal.Operators.StrictComparisons
+				$times[] = array( (int) $slot, $q == (int) $q ? (int) $q : $q ); // phpcs:ignore Universal.Operators.StrictComparisons
+			}
+		}
+		$i['times'] = $times;
 		$i['qty'] = round( $i['qty'], 3 ) == (int) $i['qty'] ? (int) $i['qty'] : round( $i['qty'], 3 ); // phpcs:ignore Universal.Operators.StrictComparisons
 	}
 	unset( $i );
