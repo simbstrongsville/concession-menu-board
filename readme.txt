@@ -1,0 +1,148 @@
+=== Concession Menu Board ===
+Version: 0.6.0 (updates from GitHub through the normal WordPress Plugins screen)
+
+== Install ==
+1. WordPress admin > Plugins > Add New > Upload Plugin, choose concession-menu-board.zip, Activate.
+2. Menu Board > Settings: paste a Square access token (read-only is enough:
+   ITEMS_READ and MERCHANT_PROFILE_READ). Better: put it in wp-config.php instead:
+       define( 'CMB_SQUARE_ACCESS_TOKEN', 'EAAA...' );
+3. Save once, then tick the stand's Square locations and the categories that
+   should start on the board (Food, Drinks, Candy...). Save again.
+4. Click "Sync from Square now".
+
+== How sync works ==
+- One board line per Square item variation. Only items sold at the chosen
+  locations come in. Names starting with "Vol -" (editable list) are ignored.
+- Items in the chosen categories start on the board; others come in hidden.
+- Square owns name and price until someone edits them here. Edited fields are
+  kept on future syncs ("Go back to the Square price" undoes it).
+- Sold out, hidden, order and section are local only. Nothing is written to Square.
+- Items deleted in Square are flagged "Removed from Square" and leave the board.
+- Runs hourly (can be turned off) and on demand.
+
+== Who can do what ==
+- Menu Editor role (new): edit menu items only. Can't see posts, pages or settings.
+- Editors: same as Menu Editor plus their usual rights.
+- Administrators: everything, including Square settings and sync.
+
+== API (for the screens and the phone page) ==
+GET  /wp-json/cmb/v1/version   public, tiny; screens poll this
+GET  /wp-json/cmb/v1/menu      public; full board
+GET/POST /wp-json/cmb/v1/items, PATCH/DELETE /wp-json/cmb/v1/items/{id},
+POST /wp-json/cmb/v1/sold-out/reset   (Menu Editor or above)
+POST /wp-json/cmb/v1/sync              (Administrator)
+
+== Screens (new in 0.2.0) ==
+Menu Board > Screens > Add Screen. One screen per TV. Pick:
+- Type: "Menu and prices" or "Photos and videos".
+- Sections: which menu sections to show (none = all).
+- Sold-out items: crossed out with a SOLD OUT label, or hidden.
+- Photos and videos (media screens): pick from the Media Library, plus
+  optional item photos with name and price.
+After publishing, the screen shows its TV address, e.g.
+  https://your-site/menu-board/football-menu/
+Open that once on the Raspberry Pi. Every change made in WordPress shows on
+the TV within about 5 seconds, with no page reload.
+
+Text sizes itself to fill the screen in portrait or landscape at any
+resolution. Logo and colors: Menu Board > Settings > Look of the screens.
+
+Failsafe: each TV keeps its last menu, the page itself and all photos/videos
+saved in Chrome. If the network drops, the screen keeps running; it even
+survives a reboot with no network (needs https, and Chrome must not run in
+incognito/guest mode). A small orange dot in the bottom-right corner means the
+TV has been offline for more than 15 seconds. It catches up on its own.
+If you use a caching plugin, exclude /menu-board/ and /wp-json/cmb/ from caching.
+
+== Phone page (new in 0.3.0) ==
+https://your-site/menu-board/  (also under Menu Board > Phone control)
+Volunteers log in and see every item with an on/off switch (show it on the
+screens or not) and a big Available / SOLD OUT button.
+Tap a name to change its price, name, section or description, or take it off
+the board. "+ Add item" adds a line that isn't in Square. "Clear all sold out"
+resets everything at the start of a game. Several phones can be used at once;
+each one refreshes itself within about 5 seconds.
+Tip: on the phone, use "Add to Home Screen" so it opens like an app.
+
+Giving volunteers access: Users > Add New, Role = Menu Editor. They land on the
+phone page after logging in and can't reach anything else on the site. One
+shared "concessions" login also works.
+
+== Renaming items for the screens ==
+Menu Board > Menu Items: click a name (or hover > Quick Edit) and change the
+title. The screens use the new name, and Square syncs keep it. The list shows
+the original "Square name" under Source for renamed items. To go back, open the
+item and tick "Go back to the Square name". Nothing is changed in Square.
+
+== Merging sections ==
+Menu Board > Menu Sections > click a section > "Merge into" > pick the target >
+Update. Its items move over, the section disappears from the screens, and new
+Square items from that Square category land in the target from then on.
+
+== Photo motion ==
+Photo screens slowly zoom in on each photo (about 12% over the time it is
+shown, each toward a slightly different spot). Videos are not zoomed. Turn it
+off per screen: Menu Board > Screens > edit > Motion.
+
+== Payment types bar ==
+Menu Board > Settings > Look of the screens > Payment types: a label (default
+"We accept") and one payment type per line. Shown along the bottom of every
+menu screen; leave empty for no bar.
+
+== Reordering items ==
+Phone page > Reorder (bottom bar). Drag the ≡ handle to move an item within its
+section, then tap Done. The screens follow the new order within seconds, and
+Square syncs never change it.
+
+== Screen photos ==
+Each item can have a large landscape photo (horizontal TVs) and a portrait
+photo (vertical TVs), used instead of the small Square photo. Each TV uses the
+one matching its shape, else the other, else Square's. Phone page: tap an
+item > Add photo under each. wp-admin: edit the item > "Landscape screen photo"
+and "Portrait screen photo" boxes. The TVs get the full-size originals.
+Photo screens: Menu Board > Screens has three switches: "Item photos" (mix
+menu item photos in with your photos and videos), "Name" (the green name box
+on item photos) and "Show price with name". Product photos are always shown whole
+(never cropped), floating on a white background, with the name box below the photo.
+Their slow zoom grows from 90% up to full size. A portrait photo fills a
+vertical TV best.
+
+== Sales tally (new in 0.5.1) ==
+https://your-site/menu-board/sales/ (also Menu Board > Sales tally in wp-admin,
+and the ⋯ menu on the phone page). One screen for a phone, tablet or computer:
+number of sales, items sold, cash, credit card (before tips), tips, any
+other tender (gift card etc.), refunds, and the grand total, plus how many of
+each product sold. Opens on today and updates every 15 seconds; pick another
+day with the date box or the arrows, and "Today" goes back to live.
+The location box defaults to the board's Square locations (settings) and can
+show each location or all of them. Days follow the location's time zone.
+Administrators can always see it. Tick "Menu Editors (volunteers) can see
+sales too" in Settings to let volunteers in. Reads Square's Orders API only
+(ORDERS_READ); nothing is written to Square. Results are cached 15 seconds so
+many viewers don't multiply calls to Square.
+No-login link (0.5.1): Settings > Sales tally > "Turn on the no-login link"
+gives https://your-site/menu-board/sales/?key=<32-character secret>. Anyone
+with that link sees the tally in any browser without logging in; it is not
+linked from the site, and pages send noindex and no-referrer. "Make a new
+link" turns the old one off immediately; "Turn off the link" disables it.
+
+== Pi start-up fix (0.5.2) ==
+A TV that came up black after menu-start.html opened the screen (and only
+showed the menu after a manual reload) is fixed:
+- If the website is slow to answer at boot and there's no saved copy, the
+  screen now keeps waiting for it instead of showing a black page.
+- If there's truly no network and no saved copy, it shows "Connecting to the
+  menu..." and retries every 5 seconds on its own.
+- The saved offline copy of the page no longer gets wiped by a plugin update.
+
+== Updates (new in 0.6.0) ==
+The plugin now updates like any other: Dashboard > Updates or the Plugins
+screen shows "There is a new version" with "Update now", and the
+"Enable auto-updates" link works too. Versions come from GitHub releases at
+https://github.com/simbstrongsville/concessionmenuboard/releases
+- WordPress checks about twice a day. To check right away, click
+  "Check for updates" under the plugin's name on the Plugins screen.
+- Updating keeps all items, screens and settings (they live in the database).
+- If the repo is ever made private, add a read-only GitHub token to
+  wp-config.php:  define( 'CMB_GITHUB_TOKEN', 'github_pat_...' );
+  A warning on the plugin's row means GitHub could not be reached.

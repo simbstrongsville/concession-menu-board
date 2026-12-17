@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Menu board starting</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  Concession Menu Board: Pi start page.
+
+  Copy this file to the Pi (for example /home/pi/menu-start.html) and point
+  Chrome at it instead of the screen address, adding the screen address after
+  "?url=":
+
+    file:///home/pi/menu-start.html?url=https://yoursite/menu-board/football-menu/
+
+  It waits until the website can be reached, then opens the screen.
+  - First run on this Pi: it waits as long as it takes, because the screen has
+    no saved offline copy yet.
+  - After that: it waits up to WAIT_SECONDS for the network, then opens the
+    screen anyway, which then runs from its saved offline copy.
+-->
+<style>
+	html, body { margin: 0; height: 100%; background: #10261a; color: #fff; cursor: none; }
+	body {
+		display: flex; flex-direction: column; align-items: center; justify-content: center;
+		font-family: "Montserrat", "Segoe UI", Roboto, "Helvetica Neue", "Liberation Sans", Arial, sans-serif;
+		text-align: center; gap: 4vmin;
+	}
+	.spin {
+		width: 10vmin; height: 10vmin; border-radius: 50%;
+		border: 1.2vmin solid rgba(255, 255, 255, 0.2); border-top-color: #fff;
+		animation: spin 1s linear infinite;
+	}
+	@keyframes spin { to { transform: rotate(360deg); } }
+	h1 { margin: 0; font-size: 5vmin; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+	p { margin: 0; font-size: 2.6vmin; opacity: 0.75; }
+	.addr { font-size: 1.8vmin; opacity: 0.45; word-break: break-all; padding: 0 5vmin; }
+</style>
+</head>
+<body>
+	<div class="spin"></div>
+	<h1>Menu board starting</h1>
+	<p id="msg">Waiting for the network…</p>
+	<div class="addr" id="addr"></div>
+<script>
+(function () {
+	var WAIT_SECONDS = 60;     // Later runs: open the saved copy after this long without network.
+	var CHECK_EVERY_MS = 3000;
+
+	var params = new URLSearchParams(location.search);
+	var target = params.get('url') || decodeURIComponent(location.hash.slice(1));
+	var msg = document.getElementById('msg');
+	document.getElementById('addr').textContent = target;
+
+	if (!/^https?:\/\//.test(target)) {
+		msg.textContent = 'No screen address. Add ?url=https://yoursite/menu-board/your-screen/ to this page\'s address.';
+		document.querySelector('.spin').style.display = 'none';
+		return;
+	}
+
+	// A small, never-cached address on the same website to test the connection.
+	var u = new URL(target);
+	var probe = u.origin + '/wp-json/cmb/v1/version';
+	var key = 'cmb-start-ok:' + target;
+	var seenBefore = false;
+	try { seenBefore = localStorage.getItem(key) === '1'; } catch (e) {}
+	var started = Date.now();
+	var leaving = false;
+
+	function go(online) {
+		if (leaving) return;
+		leaving = true;
+		if (online) { try { localStorage.setItem(key, '1'); } catch (e) {} }
+		msg.textContent = online ? 'Connected. Opening the menu…' : 'No network. Opening the saved menu…';
+		setTimeout(function () { location.replace(target); }, 500);
+	}
+
+	function check() {
+		if (leaving) return;
+		var ctrl = window.AbortController ? new AbortController() : null;
+		var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 5000);
+		fetch(probe + '?t=' + Date.now(), { mode: 'no-cors', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+			.then(function () { clearTimeout(timer); go(true); })
+			.catch(function () {
+				clearTimeout(timer);
+				var waited = Math.round((Date.now() - started) / 1000);
+				if (seenBefore && waited >= WAIT_SECONDS) { go(false); return; }
+				msg.textContent = seenBefore
+					? 'Waiting for the network… (' + waited + 's, opening the saved menu at ' + WAIT_SECONDS + 's)'
+					: 'Waiting for the network… (' + waited + 's)';
+				setTimeout(check, CHECK_EVERY_MS);
+			});
+	}
+
+	check();
+})();
+</script>
+</body>
+</html>

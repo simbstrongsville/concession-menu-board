@@ -1,0 +1,366 @@
+/* Concession Menu Board: TV screens. Sizes are in rem; the script scales the
+   root font size so the whole menu fills the screen at any resolution. */
+
+:root {
+	--cmb-bg: #10261a;
+	--cmb-panel: #2a5335;
+	--cmb-text: #ffffff;
+	--cmb-accent: #ffffff;
+	--cmb-soldout: #e5484d;
+	--cmb-font: "Montserrat", "Segoe UI", Roboto, "Helvetica Neue", "Liberation Sans", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+	margin: 0;
+	width: 100vw;
+	height: 100vh;
+	overflow: hidden;
+	background: var(--cmb-bg);
+	color: var(--cmb-text);
+	font-family: var(--cmb-font);
+	cursor: none;
+	-webkit-font-smoothing: antialiased;
+}
+
+#cmb-root { width: 100%; height: 100%; }
+
+/* ---------- menu ---------- */
+
+.cmb-menu {
+	display: flex;
+	flex-direction: column;
+	height: 100vh;
+	padding: 1.2vmin 1.4vmin;
+	gap: 1vmin;
+}
+
+.cmb-header {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 3vmin;
+	flex: 0 0 auto;
+}
+
+.cmb-logo {
+	height: 20vmin;
+	max-width: 40vw;
+	object-fit: contain;
+}
+
+.cmb-headline {
+	margin: 0;
+	font-size: 6.5vmin;
+	font-weight: 800;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	color: var(--cmb-accent);
+	line-height: 1;
+}
+
+.cmb-slots {
+	flex: 1 1 auto;
+	min-height: 0;
+	display: grid;
+	gap: 0.8vmin;
+}
+
+.cmb-slots.is-landscape { grid-template-columns: repeat(var(--cmb-slot-count, 3), minmax(0, 1fr)); }
+.cmb-slots.is-portrait { grid-template-rows: repeat(var(--cmb-slot-count, 3), minmax(0, 1fr)); }
+
+.cmb-slot {
+	display: flex;
+	gap: 0.8vmin;
+	min-width: 0;
+	min-height: 0;
+}
+
+.cmb-slots.is-landscape .cmb-slot { flex-direction: column; }
+.cmb-slots.is-portrait .cmb-slot { flex-direction: row; }
+.cmb-slots.is-portrait.is-stacked .cmb-slot { flex-direction: column; }
+
+.cmb-section {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+	background: var(--cmb-panel);
+	border-radius: 0.5rem;
+	padding: 0.35rem 0.5rem 0.4rem;
+}
+
+.cmb-section .cmb-items {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: hidden;
+	column-width: var(--cmb-col-width, 999rem);
+	column-gap: 0.8rem;
+	column-fill: balance;
+}
+
+.cmb-item { break-inside: avoid; }
+.cmb-item:nth-child(even) { background: rgba(255, 255, 255, 0.07); }
+
+.cmb-section-title {
+	white-space: nowrap;
+	overflow: hidden;
+	margin: 0 0 0.25rem;
+	font-size: 1.3rem;
+	font-weight: 900;
+	/* Extra weight on top of the font's own boldest, so headers look heavy
+	   even where the TV's browser only has a regular bold font. */
+	-webkit-text-stroke: 0.045em currentColor;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--cmb-accent);
+	border-bottom: 0.25rem solid var(--cmb-accent);
+	padding-bottom: 0.2rem;
+}
+
+.cmb-items {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.cmb-item {
+	font-size: 1rem;
+	line-height: 1.25;
+	padding: 0.06rem 0.3rem;
+	border-radius: 0.2rem;
+}
+
+.cmb-item-line {
+	display: flex;
+	align-items: baseline;
+	gap: 0 0.3rem;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+.cmb-item-name { font-weight: 600; flex: 0 0 auto; }
+.cmb-item-price { flex: 0 0 auto; }
+
+.cmb-item-dots {
+	flex: 1 1 0.5rem; /* plain spacer between name and price */
+	min-width: 0.6rem;
+}
+
+.cmb-item-price {
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+	color: var(--cmb-text);
+}
+
+.cmb-item-desc {
+	display: block;
+	font-size: 0.7rem;
+	opacity: 0.75;
+	line-height: 1.2;
+}
+
+.cmb-item.is-sold-out .cmb-item-name {
+	text-decoration: line-through;
+	text-decoration-thickness: 0.08rem;
+	opacity: 0.5;
+}
+
+
+.cmb-item-badge { display: none; }
+
+/* Sold out: the badge takes the price's place. The struck-through name may be
+   shortened with "…" if the badge needs a little more room than the price. */
+.cmb-slots:not(.is-fitting) .cmb-item.is-sold-out .cmb-item-price { display: none; }
+.cmb-slots:not(.is-fitting) .cmb-item.is-sold-out .cmb-item-badge {
+	display: inline-block;
+	flex: 0 0 auto;
+	background: var(--cmb-soldout);
+	color: #fff;
+	font-weight: 800;
+	font-size: 0.62rem;
+	letter-spacing: 0.06em;
+	padding: 0.08rem 0.35rem;
+	border-radius: 0.25rem;
+	transform: translateY(-0.12rem);
+}
+.cmb-slots:not(.is-fitting) .cmb-item.is-sold-out .cmb-item-name {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.cmb-empty {
+	font-size: 3rem;
+	text-align: center;
+	opacity: 0.6;
+}
+
+/* ---------- payment types bar ---------- */
+
+.cmb-payments {
+	flex: 0 0 auto;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0.6vmin 1.4vmin;
+	font-size: 2.8vmin;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.cmb-payments-label {
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--cmb-accent);
+	opacity: 0.85;
+	margin-right: 0.4vmin;
+}
+
+.cmb-payment { font-weight: 600; }
+
+.cmb-payment + .cmb-payment::before {
+	content: "\2022";
+	color: var(--cmb-accent);
+	opacity: 0.6;
+	margin-right: 1.4vmin;
+}
+
+/* ---------- media ---------- */
+
+.cmb-stage {
+	position: relative;
+	width: 100vw;
+	height: 100vh;
+	background: #000;
+	overflow: hidden;
+}
+
+.cmb-slide {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	transition: opacity 1s ease;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.cmb-slide.is-active { opacity: 1; }
+
+/* Transitions: the new photo starts in one of these states, then animates to
+   the normal state when it gets .is-active. Only opacity, transform and
+   clip-path are animated so the Pi stays smooth. */
+.cmb-slide.fx-slide-left,
+.cmb-slide.fx-slide-right,
+.cmb-slide.fx-slide-up,
+.cmb-slide.fx-slide-down,
+.cmb-slide.fx-zoom-in,
+.cmb-slide.fx-zoom-out {
+	transition: opacity 0.9s ease, transform 1.1s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.cmb-slide.fx-slide-left  { transform: translateX(100%); opacity: 1; }
+.cmb-slide.fx-slide-right { transform: translateX(-100%); opacity: 1; }
+.cmb-slide.fx-slide-up    { transform: translateY(100%); opacity: 1; }
+.cmb-slide.fx-slide-down  { transform: translateY(-100%); opacity: 1; }
+.cmb-slide.fx-zoom-in     { transform: scale(0.8); }
+.cmb-slide.fx-zoom-out    { transform: scale(1.25); }
+.cmb-slide.fx-wipe-left,
+.cmb-slide.fx-wipe-right,
+.cmb-slide.fx-wipe-up,
+.cmb-slide.fx-wipe-circle {
+	opacity: 1;
+	transition: clip-path 1.1s ease-in-out;
+}
+.cmb-slide.fx-wipe-left   { clip-path: inset(0 0 0 100%); }
+.cmb-slide.fx-wipe-right  { clip-path: inset(0 100% 0 0); }
+.cmb-slide.fx-wipe-up     { clip-path: inset(100% 0 0 0); }
+.cmb-slide.fx-wipe-circle { clip-path: circle(0% at 50% 50%); }
+.cmb-slide.is-active[class*="fx-"] { transform: none; opacity: 1; }
+.cmb-slide.is-active.fx-wipe-left,
+.cmb-slide.is-active.fx-wipe-right,
+.cmb-slide.is-active.fx-wipe-up   { clip-path: inset(0 0 0 0); }
+.cmb-slide.is-active.fx-wipe-circle { clip-path: circle(75% at 50% 50%); }
+
+.cmb-slide img,
+.cmb-slide video {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+/* Product photos: whole photo, no cropping, floating on white, with
+   the name box below the photo instead of over it. */
+.cmb-slide-item {
+	flex-direction: column;
+	align-items: stretch;
+	background: #fff;
+}
+.cmb-photo {
+	position: relative;
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: hidden;
+}
+.cmb-slide-item .cmb-photo img { position: absolute; inset: 0; object-fit: contain; }
+.cmb-slide-item .cmb-caption { position: relative; flex: 0 0 auto; background: var(--cmb-panel); padding-top: 1.4rem; }
+
+.cmb-slide img.cmb-zoom {
+	transform: scale(1);
+	transition-property: transform;
+	transition-timing-function: linear;
+	will-change: transform;
+}
+
+.cmb-slide img.cmb-zoom.is-zooming { transform: scale(1.12); }
+/* Product photos zoom from 90% up to their full size, so the edges never
+   get cut off. */
+.cmb-slide-item img.cmb-zoom { transform: scale(0.9); }
+.cmb-slide-item img.cmb-zoom.is-zooming { transform: scale(1); }
+
+.cmb-caption {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 2rem;
+	padding: 2.2rem 3rem 1.2rem;
+	/* Mostly solid brand green, with only a short fade into the photo. */
+	background: linear-gradient(to bottom, transparent, var(--cmb-panel) 1.6rem);
+	font-weight: 800;
+}
+
+.cmb-caption.no-price { justify-content: center; }
+
+.cmb-caption-name { font-size: 3.2rem; text-transform: uppercase; }
+
+.cmb-caption-price {
+	font-size: 3.6rem;
+	color: var(--cmb-accent);
+	font-variant-numeric: tabular-nums;
+}
+
+.cmb-idle { background: var(--cmb-bg); }
+.cmb-idle-logo { max-width: 50%; max-height: 50%; object-fit: contain; }
+
+/* ---------- connection marker ---------- */
+
+#cmb-status {
+	position: fixed;
+	right: 0.6vmin;
+	bottom: 0.6vmin;
+	width: 0.8vmin;
+	height: 0.8vmin;
+	border-radius: 50%;
+	background: transparent;
+}
+
+#cmb-status.is-offline { background: #ff9f0a; }
