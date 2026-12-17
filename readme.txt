@@ -114,8 +114,8 @@ number of sales, items sold, cash, credit card (before tips), tips, any
 other tender (gift card etc.), refunds, and the grand total, plus how many of
 each product sold. Opens on today and updates every 15 seconds; pick another
 day with the date box or the arrows, and "Today" goes back to live.
-The location box defaults to the board's Square locations (settings) and can
-show each location or all of them. Days follow the location's time zone.
+It covers the board's Square locations (settings) only; there is no location
+box (0.7.0). Days follow the location's time zone.
 Administrators can always see it. Tick "Menu Editors (volunteers) can see
 sales too" in Settings to let volunteers in. Reads Square's Orders API only
 (ORDERS_READ); nothing is written to Square. Results are cached 15 seconds so
@@ -147,3 +147,12 @@ https://github.com/simbstrongsville/concession-menu-board/releases
   wp-config.php:  define( 'CMB_GITHUB_TOKEN', 'github_pat_...' );
   A warning on the plugin's row means GitHub could not be reached.
 - 0.6.1: follows the repo's new name, simbstrongsville/concession-menu-board.
+
+== Sales tally: concessions only + timeline (0.7.0) ==
+- The location pulldown is gone. The tally always covers the Square
+  location(s) ticked for the board in Settings (every active location if
+  none are ticked).
+- New "Sales through the day" graph at the bottom: pick a product (or All
+  products) and see how many sold in each 5-minute slot, in the stand's
+  time zone. Hover or tap a bar for its count. It updates live with the rest
+  of the page and remembers the product you picked.
