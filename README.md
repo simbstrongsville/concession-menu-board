@@ -17,9 +17,9 @@ on its own Updates screen.
 1. Bump the version in **both** places in `concession-menu-board.php`:
    the `Version:` header and `CMB_VERSION`. Add a line to `readme.txt`.
 2. Commit and push to `main`.
-3. Tag and push: `git tag v0.6.1 && git push origin v0.6.1`
 
-The Release workflow checks the tag matches the version, builds
+That's it. The Release workflow sees the new version, checks both places
+match, creates the tag (e.g. `v0.6.1`), builds
 `concession-menu-board.zip` and publishes a GitHub release. Sites pick it up
 on their next update check (or right away via "Check for updates" on the
 Plugins screen).

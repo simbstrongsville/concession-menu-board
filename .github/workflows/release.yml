@@ -1,13 +1,22 @@
 name: Release
 
-# Push a tag like v0.6.1 and this builds concession-menu-board.zip and
-# publishes a GitHub release. WordPress sites then see the update.
+# Publishes a GitHub release (with concession-menu-board.zip) whenever the
+# plugin version on main changes. WordPress sites then see the update.
+# To release: bump Version and CMB_VERSION in concession-menu-board.php and
+# push to main. A tag like v0.6.1 is created for you. Pushing a tag yourself,
+# or "Run workflow" on the Actions tab, also works.
 on:
   push:
+    branches: [main]
     tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -15,26 +24,44 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check the tag matches the plugin version
+      - name: Read and check the plugin version
+        id: ver
         run: |
-          TAG="${GITHUB_REF_NAME#v}"
           HEADER=$(grep -m1 -E '^ \* Version:' concession-menu-board.php | awk '{print $3}')
           CONST=$(grep -m1 -oE "CMB_VERSION', '[^']+'" concession-menu-board.php | grep -oE "[0-9][^']*")
-          echo "tag=$TAG header=$HEADER constant=$CONST"
-          if [ "$TAG" != "$HEADER" ] || [ "$TAG" != "$CONST" ]; then
-            echo "::error::Tag v$TAG does not match Version ($HEADER) and CMB_VERSION ($CONST) in concession-menu-board.php"
+          echo "header=$HEADER constant=$CONST ref=$GITHUB_REF"
+          if [ "$HEADER" != "$CONST" ]; then
+            echo "::error::Version header ($HEADER) and CMB_VERSION ($CONST) differ in concession-menu-board.php"
             exit 1
           fi
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "${GITHUB_REF_NAME#v}" != "$HEADER" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match plugin version $HEADER"
+            exit 1
+          fi
+          echo "version=$HEADER" >> "$GITHUB_OUTPUT"
 
-      - name: PHP syntax check
-        run: find . -name '*.php' -not -path './dist/*' -print0 | xargs -0 -n1 php -l
-
-      - name: Build zip
-        run: bin/build-zip.sh
-
-      - name: Publish release
+      - name: Skip if this version is already released
+        id: exists
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/concession-menu-board.zip \
-            --title "$GITHUB_REF_NAME" --generate-notes
+          if gh release view "v${{ steps.ver.outputs.version }}" >/dev/null 2>&1; then
+            echo "v${{ steps.ver.outputs.version }} is already released, nothing to do."
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: PHP syntax check
+        if: steps.exists.outputs.skip != '1'
+        run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Build zip
+        if: steps.exists.outputs.skip != '1'
+        run: bin/build-zip.sh
+
+      - name: Publish release
+        if: steps.exists.outputs.skip != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.ver.outputs.version }}" dist/concession-menu-board.zip \
+            --target "$GITHUB_SHA" --title "v${{ steps.ver.outputs.version }}" --generate-notes
