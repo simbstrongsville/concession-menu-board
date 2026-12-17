@@ -1,5 +1,5 @@
 === Concession Menu Board ===
-Version: 0.6.0 (updates from GitHub through the normal WordPress Plugins screen)
+Version: 0.6.1 (updates from GitHub through the normal WordPress Plugins screen)
 
 == Install ==
 1. WordPress admin > Plugins > Add New > Upload Plugin, choose concession-menu-board.zip, Activate.
@@ -139,10 +139,11 @@ showed the menu after a manual reload) is fixed:
 The plugin now updates like any other: Dashboard > Updates or the Plugins
 screen shows "There is a new version" with "Update now", and the
 "Enable auto-updates" link works too. Versions come from GitHub releases at
-https://github.com/simbstrongsville/concessionmenuboard/releases
+https://github.com/simbstrongsville/concession-menu-board/releases
 - WordPress checks about twice a day. To check right away, click
   "Check for updates" under the plugin's name on the Plugins screen.
 - Updating keeps all items, screens and settings (they live in the database).
 - If the repo is ever made private, add a read-only GitHub token to
   wp-config.php:  define( 'CMB_GITHUB_TOKEN', 'github_pat_...' );
   A warning on the plugin's row means GitHub could not be reached.
+- 0.6.1: follows the repo's new name, simbstrongsville/concession-menu-board.

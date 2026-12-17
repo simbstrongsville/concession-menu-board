@@ -16,7 +16,7 @@
 defined( 'ABSPATH' ) || exit;
 
 if ( ! defined( 'CMB_GITHUB_REPO' ) ) {
-	define( 'CMB_GITHUB_REPO', 'simbstrongsville/concessionmenuboard' );
+	define( 'CMB_GITHUB_REPO', 'simbstrongsville/concession-menu-board' );
 }
 
 const CMB_UPDATE_ASSET     = 'concession-menu-board.zip';
