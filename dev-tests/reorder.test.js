@@ -1,0 +1,34 @@
+const { chromium } = require('/opt/node-tools/node_modules/playwright');
+const BASE = 'http://localhost:8080';
+let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto(BASE + '/menu-board/'); await p.fill('#user_login', 'staff'); await p.fill('#user_pass', 'staff'); await p.click('#wp-submit');
+  await p.waitForSelector('.row');
+  await p.click('.actions [data-act=reorder]');
+  await p.waitForSelector('.handle');
+  ok(await p.locator('.switch').count() === 0 && await p.locator('.actions').isHidden(), 'reorder mode shows handles only');
+  const drinks = async () => (await (await fetch(BASE + '/wp-json/cmb/v1/menu')).json()).sections.find(s => s.name === 'Drinks').items.map(i => i.name);
+  const before = await drinks();
+  const sprite = p.locator('ul[data-cat] li', { hasText: 'Sprite' }).locator('.handle');
+  const coffee = p.locator('ul[data-cat] li', { hasText: 'Coffee' });
+  await sprite.scrollIntoViewIfNeeded();
+  await coffee.scrollIntoViewIfNeeded();
+  const sb = await sprite.boundingBox(); const cb = await coffee.boundingBox();
+  await p.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2); await p.mouse.down();
+  for (let k = 1; k <= 15; k++) await p.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2 + (cb.y + 5 - (sb.y + sb.height / 2)) * k / 15);
+  await p.screenshot({ path: '/home/claude/cmb/dev/shots/phone-drag.png' });
+  await p.mouse.up();
+  await p.waitForSelector('#toast.show');
+  const after = await drinks();
+  console.log('before', before.join(', ')); console.log('after ', after.join(', '));
+  ok(after[0] === 'Sprite', 'Sprite moved to the top of Drinks on the screens');
+  await p.click('[data-act=reorder-done]');
+  ok(await p.locator('.switch').count() > 0, 'Done returns to normal view');
+  // put back
+  await fetch(BASE + '/wp-json/cmb/v1/menu');
+  console.log('errors', errs.length ? errs : 'none'); console.log(fails ? fails + ' FAILED' : 'ALL PASSED');
+  await b.close();
+})();

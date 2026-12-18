@@ -26,6 +26,11 @@ Plugins screen).
 
 Build the zip locally with `bin/build-zip.sh` (output in `dist/`).
 
+## Working on the code
+
+Start with [CLAUDE.md](CLAUDE.md): architecture, design decisions, release
+flow, Pi setup and how to test. Test scripts are in [dev-tests/](dev-tests/).
+
 ## License
 
 GPL-2.0-or-later
