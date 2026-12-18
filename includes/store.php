@@ -355,6 +355,24 @@ function cmb_remove_item( $id ) {
 /**
  * Clear every sold-out flag (handy at the start of a game).
  */
+/**
+ * Blackout: every TV shows plain black (for the anthem, a ceremony, or when
+ * the stand is closed). Board-only, like sold out. Turning it on or off bumps
+ * the version so the TVs change within seconds.
+ */
+function cmb_is_blackout() {
+	return '1' === (string) get_option( 'cmb_blackout', '' );
+}
+
+function cmb_set_blackout( $on ) {
+	$on = (bool) $on;
+	if ( $on !== cmb_is_blackout() ) {
+		update_option( 'cmb_blackout', $on ? '1' : '', true );
+		cmb_bump_version();
+	}
+	return $on;
+}
+
 function cmb_reset_sold_out() {
 	$ids = get_posts(
 		array(

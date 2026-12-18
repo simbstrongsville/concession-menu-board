@@ -1,5 +1,5 @@
 === Concession Menu Board ===
-Version: 0.8.0 (updates from GitHub through the normal WordPress Plugins screen)
+Version: 0.9.0 (updates from GitHub through the normal WordPress Plugins screen)
 
 == Install ==
 1. WordPress admin > Plugins > Add New > Upload Plugin, choose concession-menu-board.zip, Activate.
@@ -169,3 +169,13 @@ https://github.com/simbstrongsville/concession-menu-board/releases
   under Menu Board.
 - The sales tally footer no longer has its own "Phone control" and "Log
   out" links; they're in the ⋯ menu.
+
+== Turn screens black button (0.9.0) ==
+- New black button at the bottom of the phone page: "Turn screens black".
+  It asks "Are you sure?" and then every TV (menu and photo screens) goes
+  plain black within a few seconds. Handy for the anthem, a ceremony, or
+  when the stand is closed.
+- While the TVs are black, the phone page says so at the top and the button
+  turns green: "Turn screens back on". Tap it and the menu and photos come
+  back within a few seconds.
+- It stays black until someone turns it back on, even if a TV restarts.

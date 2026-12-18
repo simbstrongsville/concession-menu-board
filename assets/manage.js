@@ -123,6 +123,7 @@
 
 		var h = '';
 		h += '<header class="top"><h1>Menu Board</h1>' + window.CMBNav.button() + '</header>';
+		if (data.blackout) h += '<p class="blackout-note">The TVs are black right now. Tap <b>Turn screens back on</b> at the bottom to bring the menu back.</p>';
 		if (ui.reorder) {
 			h += '<div class="bar reorder-bar"><p>Drag <b>≡</b> to change the order on the screens.</p><button class="btn" data-act="reorder-done">Done</button></div>';
 		} else {
@@ -169,6 +170,7 @@
 		h += '<footer class="actions"' + (ui.reorder ? ' hidden' : '') + '>';
 		h += '<button class="btn ghost" data-act="reorder">Reorder</button>';
 		h += '<button class="btn ghost" data-act="reset"' + (counts.soldout ? '' : ' disabled') + '>Clear sold out</button>';
+		h += '<button class="btn blackout' + (data.blackout ? ' is-on' : '') + '" data-act="blackout"' + (ui.busy.blackout ? ' disabled' : '') + '>' + (data.blackout ? 'Turn screens back on' : 'Turn screens black') + '</button>';
 		h += '</footer>';
 
 		if (ui.sheet) h += renderSheet();
@@ -353,6 +355,24 @@
 				refreshVersion();
 				render();
 			}, function (err) { toast(err.message, true); render(); });
+		}
+
+		if (act === 'blackout') {
+			var on = !data.blackout;
+			if (on && !window.confirm('Turn every TV black? The menu and photos come back when you tap "Turn screens back on".')) return;
+			ui.busy.blackout = true;
+			render();
+			api('POST', 'blackout', { on: on }).then(function (r) {
+				delete ui.busy.blackout;
+				data.blackout = r.blackout;
+				data.version = r.version;
+				toast(r.blackout ? 'Screens are going black' : 'Screens are coming back on');
+				render();
+			}, function (err) {
+				delete ui.busy.blackout;
+				toast(err.message, true);
+				render();
+			});
 		}
 
 		if (act === 'reset') {

@@ -12,6 +12,7 @@
  *   PATCH  /items/{id}       Change name, price, sold_out, hidden, order, category_id, image_id, reset_name, reset_price.
  *   DELETE /items/{id}       Remove (local) or hide (Square) an item.
  *   POST   /sold-out/reset   Clear every sold-out flag.
+ *   POST   /blackout         { on: bool } Turn every TV black, or back on.
  *   GET    /categories       Menu sections.
  *
  * Managers (cmb_manage):
@@ -92,6 +93,7 @@ function cmb_register_rest_routes() {
 					return cmb_rest_nocache(
 						array(
 							'version'    => cmb_get_version(),
+							'blackout'   => cmb_is_blackout(),
 							'categories' => cmb_get_categories(),
 							'items'      => cmb_get_items( true ),
 						)
@@ -158,6 +160,30 @@ function cmb_register_rest_routes() {
 			'permission_callback' => 'cmb_rest_can_edit',
 			'callback'            => function () {
 				return array( 'cleared' => cmb_reset_sold_out() );
+			},
+		)
+	);
+
+	register_rest_route(
+		$ns,
+		'/blackout',
+		array(
+			'methods'             => 'POST',
+			'permission_callback' => 'cmb_rest_can_edit',
+			'args'                => array(
+				'on' => array(
+					'type'     => 'boolean',
+					'required' => true,
+				),
+			),
+			'callback'            => function ( WP_REST_Request $req ) {
+				$on = cmb_set_blackout( (bool) $req['on'] );
+				return cmb_rest_nocache(
+					array(
+						'blackout' => $on,
+						'version'  => cmb_get_version(),
+					)
+				);
 			},
 		)
 	);

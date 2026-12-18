@@ -242,6 +242,7 @@ function cmb_build_screen_payload( $screen ) {
 	return array(
 		'version'       => $menu['version'],
 		'asset_version' => CMB_VERSION,
+		'blackout'      => cmb_is_blackout(),
 		'screen'        => $config,
 		'brand'         => cmb_brand(),
 		'sections'      => 'menu' === $config['type'] ? $menu['sections'] : array(),

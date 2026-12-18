@@ -364,3 +364,8 @@ html, body {
 }
 
 #cmb-status.is-offline { background: #ff9f0a; }
+
+/* ---------- blackout (phone page "Turn screens black") ---------- */
+
+body.cmb-blackout { background: #000; }
+body.cmb-blackout #cmb-root { display: none; }

@@ -122,7 +122,15 @@
 
 	function render() {
 		applyBrand(state.brand);
-		document.body.className = 'cmb-screen cmb-type-' + state.screen.type;
+		document.body.className = 'cmb-screen cmb-type-' + state.screen.type + (state.blackout ? ' cmb-blackout' : '');
+		if (state.blackout) {
+			// Plain black screen: stop the slideshow and drop the menu. Turning it
+			// back off re-renders from scratch.
+			stopSlides();
+			root.innerHTML = '';
+			renderedKey = 'blackout';
+			return;
+		}
 		if (state.screen.type === 'media') {
 			renderMedia();
 		} else {
@@ -331,6 +339,7 @@
 		slideIndex = (slideIndex + 1) % slides.length;
 		var s = slides[slideIndex];
 		var stage = root.querySelector('.cmb-stage');
+		if (state.blackout || !stage) return;
 		var ms = Math.max(2, state.screen.slide_seconds) * 1000;
 
 		var slide = el('div', 'cmb-slide cmb-slide-' + s.kind);

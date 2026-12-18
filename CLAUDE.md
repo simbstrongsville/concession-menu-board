@@ -233,6 +233,11 @@ routes. Every page has a `?cmb_…=` fallback for sites without pretty links.
   ticked (granted through a `user_has_cap` filter). Optional no-login link
   `?key=<32 chars>` (settings: turn on / make new / turn off; compared with
   `hash_equals`, noindex + no-referrer).
+- Blackout (0.9.0): option `cmb_blackout` ('1' = on), set via
+  `cmb_set_blackout()` / `POST /cmb/v1/blackout {on}` (cmb_edit_menu), which
+  bumps the version. The screen payload carries `blackout`; `display.js`
+  then stops the slideshow, empties `#cmb-root` and shows plain black. The
+  phone page's footer button toggles it (confirm only when turning black).
 - The phone page and sales tally share one ⋯ menu (`nav.js`,
   `cmb_nav_boot()`): signed-in user, Menu board, Sales tally, Log out. Sync,
   screens and settings live only in wp-admin (0.8.0 removed them from the

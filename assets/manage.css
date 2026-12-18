@@ -16,7 +16,7 @@ button, input, select { font: inherit; color: inherit; }
 .chip.on { background: var(--brand); border-color: var(--brand); color: #fff; }
 .chip.on b { color: rgba(255,255,255,.8); }
 
-main { padding: 4px 0 110px; }
+main { padding: 4px 0 170px; }
 section h2 { margin: 14px 16px 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 section ul { list-style: none; margin: 0; padding: 0; background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .row { display: flex; align-items: center; gap: 12px; padding: 0 12px; border-top: 1px solid var(--line); min-height: 62px; }
@@ -41,6 +41,10 @@ section ul { list-style: none; margin: 0; padding: 0; background: #fff; border-t
 .btn.danger { background: #fff; color: var(--soldout); border: 1px solid #f2c4c5; }
 .btn:disabled { opacity: .45; }
 .btn.wide { width: 100%; margin-top: 10px; flex: none; }
+.actions { flex-wrap: wrap; }
+.btn.blackout { flex: 1 0 100%; background: #111; color: #fff; }
+.btn.blackout.is-on { background: var(--ok); }
+.blackout-note { margin: 0; padding: 10px 16px; background: #111; color: #fff; font-size: 15px; }
 
 .scrim { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.4); }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 11; max-height: 92vh; overflow-y: auto; background: #fff; border-radius: 18px 18px 0 0; padding: 18px 16px calc(env(safe-area-inset-bottom) + 16px); box-shadow: 0 -8px 30px rgba(0,0,0,.2); }
@@ -53,7 +57,7 @@ section ul { list-style: none; margin: 0; padding: 0; background: #fff; border-t
 .sheet .hint { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
 .sheet .small.link { background: none; border: 0; color: var(--brand); padding: 6px 0 0; font-size: 14px; text-decoration: underline; }
 
-#toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 84px); transform: translate(-50%, 20px); z-index: 20; background: #1d2a22; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 15px; opacity: 0; transition: .25s; pointer-events: none; max-width: 90vw; text-align: center; }
+#toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 140px); transform: translate(-50%, 20px); z-index: 20; background: #1d2a22; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 15px; opacity: 0; transition: .25s; pointer-events: none; max-width: 90vw; text-align: center; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 #toast.bad { background: var(--soldout); }
 
