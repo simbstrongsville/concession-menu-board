@@ -5,9 +5,8 @@ html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.
 button, input, select { font: inherit; color: inherit; }
 .loading { padding: 3em 1em; text-align: center; color: var(--muted); }
 
-.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top) + 10px) 16px 10px; background: var(--brand-dark); color: #fff; }
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; min-height: 50px; padding: calc(env(safe-area-inset-top) + 3px) 6px 3px 16px; background: var(--brand-dark); color: #fff; }
 .top h1 { margin: 0; font-size: 19px; letter-spacing: .02em; }
-.top .link { background: none; border: 0; color: #fff; font-size: 26px; line-height: 1; padding: 4px 8px; }
 
 .bar { position: sticky; top: 50px; z-index: 4; background: var(--bg); padding: 10px 12px 6px; border-bottom: 1px solid var(--line); }
 #q { width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font-size: 16px; }
@@ -52,12 +51,7 @@ section ul { list-style: none; margin: 0; padding: 0; background: #fff; border-t
 .sheet label.check input { width: 22px; height: 22px; accent-color: var(--brand); }
 .sheet .row-btns { display: flex; gap: 8px; margin-top: 18px; }
 .sheet .hint { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
-.sheet .label { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 4px 0 6px; }
 .sheet .small.link { background: none; border: 0; color: var(--brand); padding: 6px 0 0; font-size: 14px; text-decoration: underline; }
-.screens { list-style: none; margin: 0 0 6px; padding: 0; }
-.screens li { padding: 10px 0; border-bottom: 1px solid var(--line); }
-.screens a { color: var(--brand); font-weight: 600; }
-.screens a.small { font-weight: 400; font-size: 14px; color: var(--muted); margin-left: 6px; }
 
 #toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 84px); transform: translate(-50%, 20px); z-index: 20; background: #1d2a22; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 15px; opacity: 0; transition: .25s; pointer-events: none; max-width: 90vw; text-align: center; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }

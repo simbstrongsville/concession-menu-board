@@ -122,7 +122,7 @@
 		var cats = data.categories.concat([{ id: 0, name: 'No section' }]);
 
 		var h = '';
-		h += '<header class="top"><h1>Menu Board</h1><button class="link" data-act="menu" aria-label="More">⋯</button></header>';
+		h += '<header class="top"><h1>Menu Board</h1>' + window.CMBNav.button() + '</header>';
 		if (ui.reorder) {
 			h += '<div class="bar reorder-bar"><p>Drag <b>≡</b> to change the order on the screens.</p><button class="btn" data-act="reorder-done">Done</button></div>';
 		} else {
@@ -167,7 +167,6 @@
 		h += '</main>';
 
 		h += '<footer class="actions"' + (ui.reorder ? ' hidden' : '') + '>';
-		h += '<button class="btn" data-act="add">+ Add item</button>';
 		h += '<button class="btn ghost" data-act="reorder">Reorder</button>';
 		h += '<button class="btn ghost" data-act="reset"' + (counts.soldout ? '' : ' disabled') + '>Clear sold out</button>';
 		h += '</footer>';
@@ -208,52 +207,26 @@
 		var s = ui.sheet;
 		var h = '<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">';
 
-		if (s.type === 'menu') {
-			h += '<h3>' + esc(B.user) + '</h3>';
-			if (B.screens.length) {
-				h += '<p class="label">Screens</p><ul class="screens">';
-				B.screens.forEach(function (sc) {
-					h += '<li><a href="' + esc(sc.url) + '" target="_blank" rel="noopener">' + esc(sc.name) + '</a>';
-					if (B.canManage) h += ' <a class="small" href="' + esc(sc.edit) + '">edit</a>';
-					h += '</li>';
-				});
-				h += '</ul>';
-			}
-			if (B.canManage) {
-				h += '<button class="btn wide" data-act="sync">Sync prices from Square</button>';
-				if (B.lastSync && B.lastSync.message) h += '<p class="hint">' + esc(B.lastSync.message) + '</p>';
-				h += '<a class="btn ghost wide" href="' + esc(B.admin) + '">Open WordPress admin</a>';
-			}
-			if (B.sales) h += '<a class="btn ghost wide" href="' + esc(B.sales) + '">Sales tally</a>';
-			h += '<a class="btn ghost wide" href="' + esc(B.logout) + '">Log out</a>';
-			h += '<button class="btn ghost wide" data-act="close">Close</button></div>';
-			return h;
-		}
-
-		var i = s.type === 'edit' ? byId(s.id) : null;
-		if (s.type === 'edit' && !i) return '';
-		var isSquare = i && i.source === 'square';
-		h += '<h3>' + (i ? 'Edit item' : 'Add item') + '</h3>';
+		var i = byId(s.id);
+		if (!i) return '';
+		var isSquare = i.source === 'square';
+		h += '<h3>Edit item</h3>';
 		h += '<form id="sheet-form">';
-		h += '<label>Name<input name="name" required value="' + esc(i ? i.name : '') + '"></label>';
+		h += '<label>Name<input name="name" required value="' + esc(i.name) + '"></label>';
 		if (isSquare && i.name_override) h += '<button type="button" class="small link" data-act="reset-name" data-id="' + i.id + '">Use Square name: ' + esc(i.square_name) + '</button>';
-		h += '<label>Price<input name="price" inputmode="decimal" placeholder="e.g. 3.50" value="' + esc(i && i.price_cents != null ? (i.price_cents / 100).toFixed(2) : '') + '"></label>';
+		h += '<label>Price<input name="price" inputmode="decimal" placeholder="e.g. 3.50" value="' + esc(i.price_cents != null ? (i.price_cents / 100).toFixed(2) : '') + '"></label>';
 		if (isSquare && i.price_override) h += '<button type="button" class="small link" data-act="reset-price" data-id="' + i.id + '">Use Square price: ' + esc(money(i.square_price_cents) || 'none') + '</button>';
-		h += '<label>Section<select name="category_id">' + sectionOptions(i ? i.category_id : (data.categories[0] || {}).id) + '</select></label>';
-		h += '<label>Short description (optional)<input name="description" value="' + esc(i ? i.description : '') + '"></label>';
-		if (i) {
-			h += photoBlock(i, 'landscape', 'Landscape photo (horizontal TVs)', i.image_id, i.image_thumb, i.square_image);
-			h += photoBlock(i, 'portrait', 'Portrait photo (vertical TVs)', i.image_portrait_id, i.image_portrait_thumb, null);
-			h += '<p class="hint">Each TV uses the photo that matches its shape, or the other one if only one is set. Large photos look best: 1920 pixels or more on the long side.</p>';
-		}
-		if (i) {
-			h += '<label class="check"><input type="checkbox" name="on_board"' + (i.hidden ? '' : ' checked') + '> Show on the screens</label>';
-			h += '<label class="check"><input type="checkbox" name="sold_out"' + (i.sold_out ? ' checked' : '') + '> Sold out</label>';
-			if (i.square_removed) h += '<p class="hint">This item is no longer in Square, so it stays off the screens.</p>';
-			if (isSquare) h += '<p class="hint">From Square. Changing the name or price here keeps your change on future syncs.</p>';
-		}
+		h += '<label>Section<select name="category_id">' + sectionOptions(i.category_id) + '</select></label>';
+		h += '<label>Short description (optional)<input name="description" value="' + esc(i.description) + '"></label>';
+		h += photoBlock(i, 'landscape', 'Landscape photo (horizontal TVs)', i.image_id, i.image_thumb, i.square_image);
+		h += photoBlock(i, 'portrait', 'Portrait photo (vertical TVs)', i.image_portrait_id, i.image_portrait_thumb, null);
+		h += '<p class="hint">Each TV uses the photo that matches its shape, or the other one if only one is set. Large photos look best: 1920 pixels or more on the long side.</p>';
+		h += '<label class="check"><input type="checkbox" name="on_board"' + (i.hidden ? '' : ' checked') + '> Show on the screens</label>';
+		h += '<label class="check"><input type="checkbox" name="sold_out"' + (i.sold_out ? ' checked' : '') + '> Sold out</label>';
+		if (i.square_removed) h += '<p class="hint">This item is no longer in Square, so it stays off the screens.</p>';
+		if (isSquare) h += '<p class="hint">From Square. Changing the name or price here keeps your change on future syncs.</p>';
 		h += '<div class="row-btns"><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn" type="submit">Save</button></div>';
-		if (i) h += '<button type="button" class="btn danger wide" data-act="remove" data-id="' + i.id + '">' + (isSquare ? 'Take off the screens' : 'Delete item') + '</button>';
+		h += '<button type="button" class="btn danger wide" data-act="remove" data-id="' + i.id + '">' + (isSquare ? 'Take off the screens' : 'Delete item') + '</button>';
 		h += '</form></div>';
 		return h;
 	}
@@ -322,16 +295,6 @@
 		if (!changes.name) return toast('Please enter a name.', true);
 		var btn = f.querySelector('[type=submit]');
 		btn.disabled = true;
-		if (s.type === 'add') {
-			api('POST', 'items', changes).then(function (item) {
-				data.items.push(item);
-				ui.sheet = null;
-				toast('Added ' + item.name);
-				refreshVersion();
-				render();
-			}, function (err) { btn.disabled = false; toast(err.message, true); });
-			return;
-		}
 		var i = byId(s.id);
 		if (changes.name === i.name) delete changes.name;
 		if (changes.price_cents === i.price_cents) delete changes.price_cents;
@@ -351,8 +314,6 @@
 		if (act === 'reorder') { ui.sheet = null; ui.reorder = true; render(); window.scrollTo(0, 0); }
 		if (act === 'reorder-done') { ui.reorder = false; render(); }
 		if (act === 'filter') { ui.filter = t.getAttribute('data-f'); render(); }
-		if (act === 'menu') { ui.sheet = { type: 'menu' }; render(); }
-		if (act === 'add') { ui.sheet = { type: 'add' }; render(); focusFirst(); }
 		if (act === 'edit') { ui.sheet = { type: 'edit', id: id }; render(); }
 		if (act === 'close') { e.preventDefault(); ui.sheet = null; render(); }
 
@@ -401,27 +362,7 @@
 				return load();
 			}, function (err) { toast(err.message, true); });
 		}
-
-		if (act === 'sync') {
-			t.disabled = true;
-			t.textContent = 'Syncing…';
-			api('POST', 'sync').then(function (r) {
-				B.lastSync = r;
-				ui.sheet = null;
-				toast(r.message);
-				return load();
-			}, function (err) {
-				t.disabled = false;
-				t.textContent = 'Sync prices from Square';
-				toast(err.message, true);
-			});
-		}
 	});
-
-	function focusFirst() {
-		var input = app.querySelector('.sheet input[name=name]');
-		if (input) input.focus();
-	}
 
 	/* ---------------- drag to reorder (works with touch and mouse) ---------------- */
 

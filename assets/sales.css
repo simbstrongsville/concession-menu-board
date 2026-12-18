@@ -62,6 +62,8 @@ h2 { margin: 0 0 .75rem; font-size: 1rem; color: #55615a; font-weight: 600; }
 .items .amt { text-align: right; color: #55615a; font-variant-numeric: tabular-nums; }
 .empty { color: #55615a; }
 
+.head.has-nav { position: relative; padding-right: 3.75rem; }
+.head .cmb-nav-btn { position: absolute; top: calc(.75rem + env(safe-area-inset-top) + 2px); right: .5rem; }
 .foot { display: flex; flex-wrap: wrap; gap: 1rem; padding: 0 1rem calc(1rem + env(safe-area-inset-bottom)); font-size: .85rem; color: #55615a; }
 .foot a { color: inherit; }
 .foot .src { margin-left: auto; }

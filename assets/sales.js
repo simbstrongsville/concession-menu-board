@@ -142,6 +142,8 @@
 			controls.appendChild(todayBtn);
 		}
 		head.appendChild(controls);
+		var nav = window.CMBNav ? window.CMBNav.button() : '';
+		if (nav) { head.classList.add('has-nav'); head.insertAdjacentHTML('beforeend', nav); }
 		app.appendChild(head);
 
 		if (state.error) app.appendChild(el('p', 'error', state.error));
@@ -189,8 +191,6 @@
 		app.appendChild(main);
 
 		var foot = el('footer', 'foot');
-		if (B.back) { var a = el('a', '', '← Phone control'); a.href = B.back; foot.appendChild(a); }
-		if (B.logout) { var lo = el('a', '', 'Log out'); lo.href = B.logout; foot.appendChild(lo); }
 		foot.appendChild(el('span', 'src', 'From Square, card amounts before tips'));
 		app.appendChild(foot);
 	}

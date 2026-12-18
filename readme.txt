@@ -1,5 +1,5 @@
 === Concession Menu Board ===
-Version: 0.6.1 (updates from GitHub through the normal WordPress Plugins screen)
+Version: 0.8.0 (updates from GitHub through the normal WordPress Plugins screen)
 
 == Install ==
 1. WordPress admin > Plugins > Add New > Upload Plugin, choose concession-menu-board.zip, Activate.
@@ -59,7 +59,7 @@ https://your-site/menu-board/  (also under Menu Board > Phone control)
 Volunteers log in and see every item with an on/off switch (show it on the
 screens or not) and a big Available / SOLD OUT button.
 Tap a name to change its price, name, section or description, or take it off
-the board. "+ Add item" adds a line that isn't in Square. "Clear all sold out"
+the board. "Clear sold out"
 resets everything at the start of a game. Several phones can be used at once;
 each one refreshes itself within about 5 seconds.
 Tip: on the phone, use "Add to Home Screen" so it opens like an app.
@@ -156,3 +156,16 @@ https://github.com/simbstrongsville/concession-menu-board/releases
   products) and see how many sold in each 5-minute slot, in the stand's
   time zone. Hover or tap a bar for its count. It updates live with the rest
   of the page and remembers the product you picked.
+
+== One ⋯ menu on the phone page and the sales tally (0.8.0) ==
+- Both pages have the same ⋯ button at the top right. It opens the same
+  short menu: who is signed in, "Menu board", "Sales tally" (the page you're
+  on is ticked) and "Log out". Tap outside it or press Esc to close it.
+- Menu Editors who can't see sales only get "Menu board" and "Log out".
+  The no-login sales link has no menu.
+- Removed from the phone page: the "+ Add item" button, and the old menu's
+  screen links, screen edit links, "Sync prices from Square", "Open
+  WordPress admin" and "Close". Sync and screens are still in wp-admin
+  under Menu Board.
+- The sales tally footer no longer has its own "Phone control" and "Log
+  out" links; they're in the ⋯ menu.

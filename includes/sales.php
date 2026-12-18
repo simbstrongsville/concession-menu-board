@@ -495,11 +495,9 @@ function cmb_output_sales_page( $key = '' ) {
 			'logo' => $b['logo'],
 		)
 		: array(
-			'api'    => rest_url( 'cmb/v1/sales' ),
-			'nonce'  => wp_create_nonce( 'wp_rest' ),
-			'logo'   => $b['logo'],
-			'back'   => current_user_can( CMB_CAP_EDIT ) ? cmb_manage_url() : '',
-			'logout' => wp_logout_url( cmb_sales_url() ),
+			'api'   => rest_url( 'cmb/v1/sales' ),
+			'nonce' => wp_create_nonce( 'wp_rest' ),
+			'logo'  => $b['logo'],
 		);
 	$css = CMB_URL . 'assets/sales.css?ver=' . rawurlencode( CMB_VERSION );
 	$js  = CMB_URL . 'assets/sales.js?ver=' . rawurlencode( CMB_VERSION );
@@ -521,6 +519,7 @@ function cmb_output_sales_page( $key = '' ) {
 <?php endif; ?>
 <title><?php esc_html_e( 'Sales tally', 'concession-menu-board' ); ?></title>
 <link rel="stylesheet" href="<?php echo esc_url( $css ); ?>">
+<?php cmb_nav_assets( $key ? null : 'sales' ); // The no-login link gets no menu. ?>
 <style>:root{--brand:<?php echo esc_html( $b['panel'] ); ?>;--brand-dark:<?php echo esc_html( $b['bg'] ); ?>}</style>
 </head>
 <body>

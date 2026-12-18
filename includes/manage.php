@@ -101,35 +101,48 @@ add_action(
 	5
 );
 
-function cmb_output_manage_page() {
-	header( 'Content-Type: text/html; charset=utf-8' );
-	$screens = array();
-	foreach ( get_posts(
-		array(
-			'post_type'      => 'cmb_screen',
-			'post_status'    => 'publish',
-			'posts_per_page' => -1,
-			'orderby'        => 'title',
-			'order'          => 'ASC',
-		)
-	) as $s ) {
-		$screens[] = array(
-			'name' => html_entity_decode( get_the_title( $s ), ENT_QUOTES, 'UTF-8' ),
-			'url'  => cmb_screen_url( $s ),
-			'edit' => get_edit_post_link( $s->ID, 'raw' ),
+/**
+ * The ⋯ menu shared by the phone page and the sales tally: the same links, in
+ * the same order, on both. $current is 'menu' or 'sales'.
+ */
+function cmb_nav_boot( $current ) {
+	$links = array();
+	if ( current_user_can( CMB_CAP_EDIT ) ) {
+		$links[] = array(
+			'id'    => 'menu',
+			'label' => __( 'Menu board', 'concession-menu-board' ),
+			'url'   => cmb_manage_url(),
 		);
 	}
+	if ( current_user_can( CMB_CAP_SALES ) ) {
+		$links[] = array(
+			'id'    => 'sales',
+			'label' => __( 'Sales tally', 'concession-menu-board' ),
+			'url'   => cmb_sales_url(),
+		);
+	}
+	return array(
+		'current' => $current,
+		'user'    => wp_get_current_user()->display_name,
+		'links'   => $links,
+		'logout'  => wp_logout_url( 'sales' === $current ? cmb_sales_url() : cmb_manage_url() ),
+	);
+}
+
+/** <link>/<script> tags for the shared ⋯ menu. */
+function cmb_nav_assets( $current ) {
+	$ver = rawurlencode( CMB_VERSION );
+	echo '<link rel="stylesheet" href="' . esc_url( CMB_URL . 'assets/nav.css?ver=' . $ver ) . '">' . "\n";
+	echo '<script>window.CMB_NAV = ' . wp_json_encode( null === $current ? null : cmb_nav_boot( $current ) ) . ';</script>' . "\n";
+	echo '<script src="' . esc_url( CMB_URL . 'assets/nav.js?ver=' . $ver ) . '"></script>' . "\n"; // phpcs:ignore WordPress.WP.EnqueuedResources
+}
+
+function cmb_output_manage_page() {
+	header( 'Content-Type: text/html; charset=utf-8' );
 	$boot = array(
-		'api'       => rest_url( 'cmb/v1/' ),
-		'mediaApi'  => rest_url( 'wp/v2/media' ),
-		'nonce'     => wp_create_nonce( 'wp_rest' ),
-		'canManage' => current_user_can( CMB_CAP_MANAGE ),
-		'user'      => wp_get_current_user()->display_name,
-		'logout'    => wp_logout_url( cmb_manage_url() ),
-		'admin'     => admin_url( 'edit.php?post_type=cmb_item' ),
-		'screens'   => $screens,
-		'lastSync'  => get_option( 'cmb_last_sync' ),
-		'sales'     => current_user_can( CMB_CAP_SALES ) ? cmb_sales_url() : '',
+		'api'      => rest_url( 'cmb/v1/' ),
+		'mediaApi' => rest_url( 'wp/v2/media' ),
+		'nonce'    => wp_create_nonce( 'wp_rest' ),
 	);
 	$css = CMB_URL . 'assets/manage.css?ver=' . rawurlencode( CMB_VERSION );
 	$js  = CMB_URL . 'assets/manage.js?ver=' . rawurlencode( CMB_VERSION );
@@ -151,6 +164,7 @@ function cmb_output_manage_page() {
 <?php endif; ?>
 <title><?php esc_html_e( 'Menu Board', 'concession-menu-board' ); ?></title>
 <link rel="stylesheet" href="<?php echo esc_url( $css ); ?>">
+<?php cmb_nav_assets( 'menu' ); ?>
 <style>:root{--brand:<?php echo esc_html( $b['panel'] ); ?>;--brand-dark:<?php echo esc_html( $b['bg'] ); ?>;--soldout:<?php echo esc_html( $b['soldout'] ); ?>}</style>
 </head>
 <body>
