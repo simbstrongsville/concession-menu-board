@@ -1,5 +1,5 @@
 === Concession Menu Board ===
-Version: 0.9.0 (updates from GitHub through the normal WordPress Plugins screen)
+Version: 0.10.0 (updates from GitHub through the normal WordPress Plugins screen)
 
 == Install ==
 1. WordPress admin > Plugins > Add New > Upload Plugin, choose concession-menu-board.zip, Activate.
@@ -179,3 +179,12 @@ https://github.com/simbstrongsville/concession-menu-board/releases
   turns green: "Turn screens back on". Tap it and the menu and photos come
   back within a few seconds.
 - It stays black until someone turns it back on, even if a TV restarts.
+
+== "Sorry we're closed" screens (0.10.0) ==
+- The black button is now a red "Show "Closed" on the screens" button.
+  Instead of going black, menu TVs show "SORRY WE'RE CLOSED" in huge white
+  letters filling a red screen, and photo TVs show the logo (from Menu Board
+  > Settings) as big as it fits on a black background. A photo TV with no
+  logo set shows the closed sign too.
+- While they're showing that, the phone page says so at the top and the
+  green button at the bottom reads "Show the menu again".

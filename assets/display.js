@@ -124,11 +124,7 @@
 		applyBrand(state.brand);
 		document.body.className = 'cmb-screen cmb-type-' + state.screen.type + (state.blackout ? ' cmb-blackout' : '');
 		if (state.blackout) {
-			// Plain black screen: stop the slideshow and drop the menu. Turning it
-			// back off re-renders from scratch.
-			stopSlides();
-			root.innerHTML = '';
-			renderedKey = 'blackout';
+			renderClosed();
 			return;
 		}
 		if (state.screen.type === 'media') {
@@ -136,6 +132,52 @@
 		} else {
 			renderMenu();
 		}
+	}
+
+	/* ---------------- closed (phone page "Show closed screens") ---------------- */
+
+	// Menu TVs show "Sorry we're closed" in huge white text on red; photo TVs
+	// show the logo as large as it fits (or the same sign if there's no logo).
+	// Turning it off re-renders the menu/slideshow from scratch.
+	function renderClosed() {
+		stopSlides();
+		var logo = state.screen.type === 'media' && state.brand.logo;
+		var portrait = window.innerHeight > window.innerWidth;
+		var key = JSON.stringify(['closed', logo, portrait, state.brand.bg]);
+		if (key === renderedKey) return;
+		renderedKey = key;
+		root.innerHTML = '';
+		if (logo) {
+			document.body.className += ' cmb-closed-logo';
+			var box = el('div', 'cmb-closed cmb-closed-logo-box');
+			var img = el('img', 'cmb-closed-img');
+			img.src = logo;
+			img.alt = '';
+			box.appendChild(img);
+			root.appendChild(box);
+			return;
+		}
+		document.body.className += ' cmb-closed-sign';
+		var sign = el('div', 'cmb-closed cmb-closed-sign-box');
+		var text = el('div', 'cmb-closed-text', 'Sorry we\'re closed');
+		sign.appendChild(text);
+		root.appendChild(sign);
+		fitClosed(sign, text);
+		if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitClosed(sign, text); });
+	}
+
+	// Largest font size where the words fit without breaking inside a word.
+	function fitClosed(box, text) {
+		var lo = 10, hi = Math.max(window.innerWidth, window.innerHeight);
+		var cs = getComputedStyle(box);
+		var maxW = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+		var maxH = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+		for (var k = 0; k < 18; k++) {
+			var mid = (lo + hi) / 2;
+			text.style.fontSize = mid + 'px';
+			if (text.scrollWidth <= text.clientWidth && text.clientWidth <= maxW + 1 && text.offsetHeight <= maxH) lo = mid; else hi = mid;
+		}
+		text.style.fontSize = Math.floor(lo * 0.98) + 'px';
 	}
 
 	/* ---------------- menu screen ---------------- */
@@ -283,6 +325,7 @@
 	function fitAgain() {
 		clearTimeout(fitTimer);
 		fitTimer = setTimeout(function () {
+			if (state.blackout) { renderedKey = ''; renderClosed(); return; }
 			var portrait = window.innerHeight > window.innerWidth;
 			var slots = root.querySelector('.cmb-slots');
 			if (!slots) return;

@@ -42,9 +42,9 @@ section ul { list-style: none; margin: 0; padding: 0; background: #fff; border-t
 .btn:disabled { opacity: .45; }
 .btn.wide { width: 100%; margin-top: 10px; flex: none; }
 .actions { flex-wrap: wrap; }
-.btn.blackout { flex: 1 0 100%; background: #111; color: #fff; }
+.btn.blackout { flex: 1 0 100%; background: #d0021b; color: #fff; }
 .btn.blackout.is-on { background: var(--ok); }
-.blackout-note { margin: 0; padding: 10px 16px; background: #111; color: #fff; font-size: 15px; }
+.blackout-note { margin: 0; padding: 10px 16px; background: #d0021b; color: #fff; font-size: 15px; }
 
 .scrim { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.4); }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 11; max-height: 92vh; overflow-y: auto; background: #fff; border-radius: 18px 18px 0 0; padding: 18px 16px calc(env(safe-area-inset-bottom) + 16px); box-shadow: 0 -8px 30px rgba(0,0,0,.2); }

@@ -1,4 +1,5 @@
-// Blackout button: the phone page turns every TV black and back on, live.
+// Closed button: the phone page puts "Sorry we're closed" on menu TVs and the
+// logo on photo TVs, and brings the menu back, live.
 // Standalone: fakes the REST API in Playwright, no WordPress needed.
 //   node dev-tests/blackout.test.js
 const { chromium } = require('playwright');
@@ -13,7 +14,7 @@ const items = [
 	{ id: 2, name: 'Nachos', price_cents: 400, category_id: 1, sold_out: false, hidden: false, order: 20, source: 'local' },
 	{ id: 3, name: 'Water', price_cents: 200, category_id: 2, sold_out: false, hidden: false, order: 10, source: 'local' }
 ];
-const brand = { bg: '#10261a', panel: '#2a5335', text: '#fff', accent: '#fff', soldout: '#e5484d', logo: '', payments: null };
+const brand = { bg: '#10261a', panel: '#2a5335', text: '#fff', accent: '#fff', soldout: '#e5484d', logo: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" rx="60" fill="#2a5335"/><text x="300" y="240" font-size="120" text-anchor="middle" fill="#fff" font-family="sans-serif">LOGO</text></svg>'), payments: null };
 const sections = [
 	{ id: 1, name: 'Food', items: items.slice(0, 2).map(i => ({ ...i, price_display: '$' + i.price_cents / 100 })) },
 	{ id: 2, name: 'Drinks', items: [{ ...items[2], price_display: '$2' }] }
@@ -55,7 +56,17 @@ async function api(route) {
 
 let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
-const isBlack = p => p.evaluate(() => document.body.classList.contains('cmb-blackout') && !document.querySelector('#cmb-root').children.length && getComputedStyle(document.body).backgroundColor === 'rgb(0, 0, 0)');
+const isSign = p => p.evaluate(() => {
+	const t = document.querySelector('.cmb-closed-text'); if (!t || !document.body.classList.contains('cmb-blackout')) return false;
+	const r = t.getBoundingClientRect(), fs = parseFloat(t.style.fontSize);
+	return getComputedStyle(document.body).backgroundColor === 'rgb(208, 2, 27)' && r.right <= innerWidth && r.bottom <= innerHeight && r.left >= 0 && r.top >= 0 && fs > innerWidth / 8;
+});
+const isLogo = p => p.evaluate(() => {
+	const i = document.querySelector('.cmb-closed-img'); if (!i || document.querySelector('.cmb-slide')) return false;
+	const r = i.getBoundingClientRect();
+	return getComputedStyle(document.body).backgroundColor === 'rgb(0, 0, 0)' && r.width > innerWidth * 0.85;
+});
+const isBlack = p => p.evaluate(() => !!document.querySelector('.cmb-closed-img')).then(l => l ? isLogo(p) : isSign(p));
 const shot = process.env.SHOTS || '/tmp';
 
 (async () => {
@@ -76,7 +87,7 @@ const shot = process.env.SHOTS || '/tmp';
 	await menuTv.waitForSelector('.cmb-menu');
 	await photoTv.waitForSelector('.cmb-slide');
 
-	ok((await phone.textContent('[data-act=blackout]')) === 'Turn screens black', 'phone shows "Turn screens black"');
+	ok((await phone.textContent('[data-act=blackout]')) === 'Show "Closed" on the screens', 'phone shows the Closed button');
 	await phone.screenshot({ path: shot + '/blackout-phone-off.png' });
 
 	// Cancel the confirm: nothing changes.
@@ -87,25 +98,34 @@ const shot = process.env.SHOTS || '/tmp';
 
 	phone.once('dialog', d => d.accept());
 	await phone.click('[data-act=blackout]');
-	await phone.waitForFunction(() => document.querySelector('[data-act=blackout]').textContent === 'Turn screens back on');
+	await phone.waitForFunction(() => document.querySelector('[data-act=blackout]').textContent === 'Show the menu again');
 	ok(state.blackout, 'server is in blackout');
-	ok(!!(await phone.$('.blackout-note')), 'phone shows the "TVs are black" note');
+	ok(!!(await phone.$('.blackout-note')), 'phone shows the closed note');
 	await phone.screenshot({ path: shot + '/blackout-phone-on.png' });
 
 	await menuTv.waitForFunction(() => document.body.classList.contains('cmb-blackout'), null, { timeout: 3000 });
 	await photoTv.waitForFunction(() => document.body.classList.contains('cmb-blackout'), null, { timeout: 3000 });
-	ok(await isBlack(menuTv), 'menu TV is black');
-	ok(await isBlack(photoTv), 'photo TV is black');
+	ok(await isBlack(menuTv), 'menu TV shows the red closed sign');
+	ok(await isBlack(photoTv), 'photo TV shows the logo on black');
+	await menuTv.screenshot({ path: shot + '/closed-menu-portrait.png' });
+	await photoTv.screenshot({ path: shot + '/closed-logo-portrait.png' });
+	await menuTv.setViewportSize({ width: 1920, height: 1080 });
+	await photoTv.setViewportSize({ width: 1920, height: 1080 });
+	await menuTv.waitForTimeout(400);
+	ok(await isSign(menuTv), 'landscape menu TV: sign fills and fits');
+	ok(await isLogo(photoTv), 'landscape photo TV: logo');
+	await menuTv.screenshot({ path: shot + '/closed-menu-landscape.png' });
+	await photoTv.screenshot({ path: shot + '/closed-logo-landscape.png' });
 	await photoTv.waitForTimeout(3500); // a slide change would have happened here
-	ok(await isBlack(photoTv), 'photo TV stays black (slideshow stopped)');
+	ok(await isBlack(photoTv), 'photo TV stays on the logo (slideshow stopped)');
 
 	// A TV restarting during blackout starts black.
 	await menuTv.reload();
 	await menuTv.waitForTimeout(300);
-	ok(await isBlack(menuTv), 'menu TV starts black after a reload');
+	ok(await isBlack(menuTv), 'menu TV starts closed after a reload');
 
 	await phone.click('[data-act=blackout]'); // no confirm needed to turn back on
-	await phone.waitForFunction(() => document.querySelector('[data-act=blackout]').textContent === 'Turn screens black');
+	await phone.waitForFunction(() => document.querySelector('[data-act=blackout]').textContent === 'Show "Closed" on the screens');
 	ok(!state.blackout, 'server is out of blackout');
 	await menuTv.waitForSelector('.cmb-menu', { timeout: 3000 });
 	await photoTv.waitForSelector('.cmb-slide', { timeout: 3000 });
