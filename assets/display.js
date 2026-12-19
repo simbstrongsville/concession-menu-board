@@ -136,23 +136,24 @@
 
 	/* ---------------- closed (phone page "Show closed screens") ---------------- */
 
-	// Menu TVs show "Sorry we're closed" in huge white text on red; photo TVs
-	// show the logo as large as it fits (or the same sign if there's no logo).
-	// Turning it off re-renders the menu/slideshow from scratch.
+	// Menu TVs show the "Sorry we're closed" picture (Settings, or the built-in
+	// sign) as big as it fits on black; photo TVs show the logo the same way.
+	// With neither, a red text sign. Turning it off re-renders from scratch.
 	function renderClosed() {
 		stopSlides();
-		var logo = state.screen.type === 'media' && state.brand.logo;
+		var pic = state.screen.type === 'media' ? state.brand.logo : state.brand.closed_image;
 		var portrait = window.innerHeight > window.innerWidth;
-		var key = JSON.stringify(['closed', logo, portrait, state.brand.bg]);
+		var key = JSON.stringify(['closed', pic, portrait]);
+		cacheMedia([state.brand.closed_image, state.brand.logo]);
 		if (key === renderedKey) return;
 		renderedKey = key;
 		root.innerHTML = '';
-		if (logo) {
-			document.body.className += ' cmb-closed-logo';
-			var box = el('div', 'cmb-closed cmb-closed-logo-box');
+		if (pic) {
+			document.body.className += ' cmb-closed-pic';
+			var box = el('div', 'cmb-closed cmb-closed-pic-box' + (state.screen.type === 'media' ? ' is-logo' : ''));
 			var img = el('img', 'cmb-closed-img');
-			img.src = logo;
 			img.alt = '';
+			mediaUrl(pic).then(function (u) { img.src = u; });
 			box.appendChild(img);
 			root.appendChild(box);
 			return;
@@ -500,11 +501,28 @@
 	}
 
 	/* Download every slide once so it can play with no network; drop unused files. */
+	// Save these pictures for offline use (without dropping anything else).
+	function cacheMedia(urls) {
+		if (!hasCaches || !navigator.onLine) return;
+		caches.open(MEDIA_CACHE).then(function (c) {
+			urls.forEach(function (url) {
+				if (!url) return;
+				c.match(url).then(function (hit) {
+					if (hit) return;
+					fetch(url, url.indexOf(location.origin) === 0 ? {} : { mode: 'no-cors' })
+						.then(function (r) { if (r.ok || r.type === 'opaque') c.put(url, r); })
+						.catch(function () {});
+				});
+			});
+		}).catch(function () {});
+	}
+
 	function prefetchMedia(slides) {
 		if (!hasCaches) return;
 		var wanted = {};
 		slides.forEach(function (s) { wanted[slideUrl(s)] = true; });
-		if (state.brand.logo) wanted[state.brand.logo] = true;
+		// Keep the closed picture and logo too (menu TVs on the same Pi save them).
+		[state.brand.closed_image, state.brand.logo].forEach(function (u) { if (u) wanted[u] = true; });
 		caches.open(MEDIA_CACHE).then(function (c) {
 			Object.keys(wanted).forEach(function (url) {
 				c.match(url).then(function (hit) {

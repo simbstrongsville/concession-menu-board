@@ -155,8 +155,10 @@ function cmb_screen_transition( $value ) {
 function cmb_brand() {
 	$s    = cmb_settings();
 	$logo = $s['brand_logo_id'] ? wp_get_attachment_image_url( (int) $s['brand_logo_id'], 'full' ) : '';
+	$closed = $s['closed_image_id'] ? cmb_full_image_url( (int) $s['closed_image_id'] ) : '';
 	return array(
 		'logo'    => $logo ? $logo : '',
+		'closed_image' => $closed ? $closed : CMB_URL . 'assets/closed-sign.webp?ver=' . rawurlencode( CMB_VERSION ),
 		'bg'      => $s['brand_bg'],
 		'panel'   => $s['brand_panel'],
 		'text'    => $s['brand_text'],

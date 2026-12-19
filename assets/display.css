@@ -382,5 +382,6 @@ body.cmb-closed-sign { background: #d0021b; }
 	max-width: 100%;
 	-webkit-text-stroke: 0.02em #fff;
 }
-.cmb-closed-logo-box { padding: 5vmin; }
+.cmb-closed-pic-box { padding: 1.5vmin; }
+.cmb-closed-pic-box.is-logo { padding: 5vmin; }
 .cmb-closed-img { display: block; width: 100%; height: 100%; object-fit: contain; }

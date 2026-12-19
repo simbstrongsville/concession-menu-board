@@ -14,7 +14,7 @@ const items = [
 	{ id: 2, name: 'Nachos', price_cents: 400, category_id: 1, sold_out: false, hidden: false, order: 20, source: 'local' },
 	{ id: 3, name: 'Water', price_cents: 200, category_id: 2, sold_out: false, hidden: false, order: 10, source: 'local' }
 ];
-const brand = { bg: '#10261a', panel: '#2a5335', text: '#fff', accent: '#fff', soldout: '#e5484d', logo: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" rx="60" fill="#2a5335"/><text x="300" y="240" font-size="120" text-anchor="middle" fill="#fff" font-family="sans-serif">LOGO</text></svg>'), payments: null };
+const brand = { bg: '#10261a', panel: '#2a5335', text: '#fff', accent: '#fff', soldout: '#e5484d', logo: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" rx="60" fill="#2a5335"/><text x="300" y="240" font-size="120" text-anchor="middle" fill="#fff" font-family="sans-serif">LOGO</text></svg>'), payments: null, closed_image: 'http://t/assets/closed-sign.webp' };
 const sections = [
 	{ id: 1, name: 'Food', items: items.slice(0, 2).map(i => ({ ...i, price_display: '$' + i.price_cents / 100 })) },
 	{ id: 2, name: 'Drinks', items: [{ ...items[2], price_display: '$2' }] }
@@ -61,12 +61,16 @@ const isSign = p => p.evaluate(() => {
 	const r = t.getBoundingClientRect(), fs = parseFloat(t.style.fontSize);
 	return getComputedStyle(document.body).backgroundColor === 'rgb(208, 2, 27)' && r.right <= innerWidth && r.bottom <= innerHeight && r.left >= 0 && r.top >= 0 && fs > innerWidth / 8;
 });
-const isLogo = p => p.evaluate(() => {
-	const i = document.querySelector('.cmb-closed-img'); if (!i || document.querySelector('.cmb-slide')) return false;
-	const r = i.getBoundingClientRect();
-	return getComputedStyle(document.body).backgroundColor === 'rgb(0, 0, 0)' && r.width > innerWidth * 0.85;
-});
-const isBlack = p => p.evaluate(() => !!document.querySelector('.cmb-closed-img')).then(l => l ? isLogo(p) : isSign(p));
+// Picture on black, as big as it fits: touches (nearly) both sides or top and bottom.
+const isPic = (p, want) => p.evaluate((want) => {
+	const i = document.querySelector('.cmb-closed-img'); if (!i || !i.complete || !i.naturalWidth || document.querySelector('.cmb-slide')) return false;
+	if (want === 'sign' ? !/closed-sign|^blob:/.test(i.src) : !/^data:|^blob:/.test(i.src)) return false;
+	const r = i.getBoundingClientRect(), s = Math.min(r.width / i.naturalWidth, r.height / i.naturalHeight);
+	const w = i.naturalWidth * s, h = i.naturalHeight * s, pad = want === 'sign' ? 0.95 : 0.85;
+	return getComputedStyle(document.body).backgroundColor === 'rgb(0, 0, 0)' && (w > innerWidth * pad || h > innerHeight * pad);
+}, want);
+const isLogo = p => isPic(p, 'logo');
+const isBlack = p => p.evaluate(() => document.body.classList.contains('cmb-blackout'));
 const shot = process.env.SHOTS || '/tmp';
 
 (async () => {
@@ -76,6 +80,7 @@ const shot = process.env.SHOTS || '/tmp';
 		const p = await (await b.newContext({ viewport: vp, deviceScaleFactor: dpr || 1 })).newPage();
 		p.on('pageerror', e => errs.push(e.message));
 		await p.route('http://t/api/**', api);
+		await p.route('http://t/assets/closed-sign.webp', r => r.fulfill({ contentType: 'image/webp', body: fs.readFileSync(R + 'closed-sign.webp') }));
 		await p.route('http://t/page', r => r.fulfill({ contentType: 'text/html', body: html }));
 		await p.goto('http://t/page');
 		return p;
@@ -105,24 +110,25 @@ const shot = process.env.SHOTS || '/tmp';
 
 	await menuTv.waitForFunction(() => document.body.classList.contains('cmb-blackout'), null, { timeout: 3000 });
 	await photoTv.waitForFunction(() => document.body.classList.contains('cmb-blackout'), null, { timeout: 3000 });
-	ok(await isBlack(menuTv), 'menu TV shows the red closed sign');
-	ok(await isBlack(photoTv), 'photo TV shows the logo on black');
+	await menuTv.waitForTimeout(500);
+	ok(await isPic(menuTv, 'sign'), 'menu TV shows the closed picture on black');
+	ok(await isLogo(photoTv), 'photo TV shows the logo on black');
 	await menuTv.screenshot({ path: shot + '/closed-menu-portrait.png' });
 	await photoTv.screenshot({ path: shot + '/closed-logo-portrait.png' });
 	await menuTv.setViewportSize({ width: 1920, height: 1080 });
 	await photoTv.setViewportSize({ width: 1920, height: 1080 });
 	await menuTv.waitForTimeout(400);
-	ok(await isSign(menuTv), 'landscape menu TV: sign fills and fits');
+	ok(await isPic(menuTv, 'sign'), 'landscape menu TV: closed picture fills');
 	ok(await isLogo(photoTv), 'landscape photo TV: logo');
 	await menuTv.screenshot({ path: shot + '/closed-menu-landscape.png' });
 	await photoTv.screenshot({ path: shot + '/closed-logo-landscape.png' });
 	await photoTv.waitForTimeout(3500); // a slide change would have happened here
-	ok(await isBlack(photoTv), 'photo TV stays on the logo (slideshow stopped)');
+	ok(await isLogo(photoTv), 'photo TV stays on the logo (slideshow stopped)');
 
 	// A TV restarting during blackout starts black.
 	await menuTv.reload();
-	await menuTv.waitForTimeout(300);
-	ok(await isBlack(menuTv), 'menu TV starts closed after a reload');
+	await menuTv.waitForTimeout(800);
+	ok(await isPic(menuTv, 'sign'), 'menu TV starts closed after a reload');
 
 	await phone.click('[data-act=blackout]'); // no confirm needed to turn back on
 	await phone.waitForFunction(() => document.querySelector('[data-act=blackout]').textContent === 'Show "Closed" on the screens');

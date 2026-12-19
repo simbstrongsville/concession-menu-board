@@ -1,5 +1,5 @@
 === Concession Menu Board ===
-Version: 0.10.0 (updates from GitHub through the normal WordPress Plugins screen)
+Version: 0.11.0 (updates from GitHub through the normal WordPress Plugins screen)
 
 == Install ==
 1. WordPress admin > Plugins > Add New > Upload Plugin, choose concession-menu-board.zip, Activate.
@@ -188,3 +188,12 @@ https://github.com/simbstrongsville/concession-menu-board/releases
   logo set shows the closed sign too.
 - While they're showing that, the phone page says so at the top and the
   green button at the bottom reads "Show the menu again".
+
+== "Closed" picture on the menu TVs (0.11.0) ==
+- When the phone's "Show "Closed" on the screens" button is on, menu TVs
+  now show a "Concessions - Sorry we're closed" picture on black, as big as
+  it fits. Photo TVs still show the logo on black.
+- To use a different picture, go to Menu Board > Settings > "Closed"
+  picture and click "Choose picture". "Use the built-in sign" goes back to
+  the standard one. A wide PNG with a transparent background looks best.
+- The picture is saved on each TV, so it shows even if the internet drops.

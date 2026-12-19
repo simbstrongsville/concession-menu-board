@@ -440,6 +440,7 @@ function cmb_sanitize_settings( $input ) {
 	$out['payment_label']      = isset( $input['payment_label'] ) ? sanitize_text_field( $input['payment_label'] ) : $old['payment_label'];
 	$out['payment_types']      = isset( $input['payment_types'] ) ? sanitize_textarea_field( $input['payment_types'] ) : $old['payment_types'];
 	$out['brand_logo_id']      = isset( $input['brand_logo_id'] ) ? absint( $input['brand_logo_id'] ) : $old['brand_logo_id'];
+	$out['closed_image_id']    = isset( $input['closed_image_id'] ) ? absint( $input['closed_image_id'] ) : ( isset( $old['closed_image_id'] ) ? $old['closed_image_id'] : 0 );
 	foreach ( array( 'brand_bg', 'brand_panel', 'brand_text', 'brand_accent', 'brand_soldout' ) as $key ) {
 		$color       = isset( $input[ $key ] ) ? sanitize_hex_color( $input[ $key ] ) : '';
 		$out[ $key ] = $color ? $color : $old[ $key ];
@@ -648,6 +649,19 @@ function cmb_render_settings_page() {
 							<button type="button" class="button-link cmb-media-clear"><?php esc_html_e( 'Remove', 'concession-menu-board' ); ?></button>
 						</div>
 						<p class="description"><?php esc_html_e( 'A PNG with a transparent background looks best.', 'concession-menu-board' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th><?php esc_html_e( '"Closed" picture', 'concession-menu-board' ); ?></th>
+					<td>
+						<?php $closed_url = $settings['closed_image_id'] ? wp_get_attachment_image_url( (int) $settings['closed_image_id'], 'medium' ) : ''; ?>
+						<div class="cmb-media-field" data-multiple="0" data-library="image">
+							<input type="hidden" name="cmb_settings[closed_image_id]" value="<?php echo esc_attr( (int) $settings['closed_image_id'] ); ?>" class="cmb-media-ids" />
+							<div class="cmb-media-preview"><img src="<?php echo esc_url( $closed_url ? $closed_url : CMB_URL . 'assets/closed-sign.webp' ); ?>" style="max-height:80px;background:#000;padding:6px" alt="" /></div>
+							<button type="button" class="button cmb-media-pick"><?php esc_html_e( 'Choose picture', 'concession-menu-board' ); ?></button>
+							<button type="button" class="button-link cmb-media-clear"><?php esc_html_e( 'Use the built-in sign', 'concession-menu-board' ); ?></button>
+						</div>
+						<p class="description"><?php esc_html_e( 'Shown on the menu TVs, as big as it fits on black, when someone taps "Show Closed on the screens" on the phone page. Photo TVs show the logo.', 'concession-menu-board' ); ?></p>
 					</td>
 				</tr>
 				<?php

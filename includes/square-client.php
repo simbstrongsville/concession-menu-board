@@ -21,6 +21,7 @@ function cmb_settings() {
 		'skip_patterns'      => "Vol -\nVol-",
 		'auto_sync'          => 1,
 		'brand_logo_id'      => 0,
+		'closed_image_id'    => 0,      // 0 = the built-in "Sorry we're closed" sign.
 		'brand_bg'           => '#10261a',
 		'brand_panel'        => '#2a5335',
 		'brand_text'         => '#ffffff',
