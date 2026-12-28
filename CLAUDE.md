@@ -246,7 +246,8 @@ routes. Every page has a `?cmb_…=` fallback for sites without pretty links.
 - The phone page and sales tally share one ⋯ menu (`nav.js`,
   `cmb_nav_boot()`): signed-in user, Menu board, Sales tally, Log out. Sync,
   screens and settings live only in wp-admin (0.8.0 removed them from the
-  phone).
+  phone). Filter `cmb_nav_links` lets other plugins add items; the
+  Volunteer Signup plugin adds "Volunteer check-in" (0.11.1).
 
 ## Raspberry Pi setup
 

@@ -121,6 +121,12 @@ function cmb_nav_boot( $current ) {
 			'url'   => cmb_sales_url(),
 		);
 	}
+	/**
+	 * Other plugins can add pages to the ⋯ menu, e.g. the Volunteer Signup
+	 * plugin adds "Volunteer check-in" for users who can check people in.
+	 * Each link: array( 'id' => ..., 'label' => ..., 'url' => ... ).
+	 */
+	$links = array_values( (array) apply_filters( 'cmb_nav_links', $links, $current ) );
 	return array(
 		'current' => $current,
 		'user'    => wp_get_current_user()->display_name,

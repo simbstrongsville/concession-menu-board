@@ -197,3 +197,8 @@ https://github.com/simbstrongsville/concession-menu-board/releases
   picture and click "Choose picture". "Use the built-in sign" goes back to
   the standard one. A wide PNG with a transparent background looks best.
 - The picture is saved on each TV, so it shows even if the internet drops.
+
+== Volunteer check-in link (0.11.1) ==
+- If the Volunteer Signup plugin is installed, the ⋯ menu on the phone page
+  and the sales tally has a "Volunteer check-in" link for anyone who can
+  check volunteers in.
