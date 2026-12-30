@@ -240,8 +240,11 @@ routes. Every page has a `?cmb_…=` fallback for sites without pretty links.
   request: menu TVs the "closed" picture (`brand.closed_image`: Settings
   `closed_image_id`, else the bundled `assets/closed-sign.webp`, 0.11.0) as
   large as fits on black; photo TVs the logo the same way. With no picture,
-  the 0.10.0 red text sign (`fitClosed()`). Both pictures are kept in the
-  `cmb-media` cache for offline. The phone page's red footer button ("Show "Closed" on
+  the 0.10.0 red text sign (`fitClosed()`), also used if the picture fails to
+  load. Both pictures are kept in the `cmb-media` cache for offline, but the
+  `<img>` uses the plain URL (the SW serves the saved copy): a blob from
+  `mediaUrl()` is empty for a cross-origin/CDN picture (opaque response),
+  which was the 0.11.0 "TVs went black" bug fixed in 0.11.2. The phone page's red footer button ("Show "Closed" on
   the screens" / "Show the menu again") toggles it, confirm only when closing.
 - The phone page and sales tally share one ⋯ menu (`nav.js`,
   `cmb_nav_boot()`): signed-in user, Menu board, Sales tally, Log out. Sync,

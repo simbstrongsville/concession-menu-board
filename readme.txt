@@ -202,3 +202,10 @@ https://github.com/simbstrongsville/concession-menu-board/releases
 - If the Volunteer Signup plugin is installed, the ⋯ menu on the phone page
   and the sales tally has a "Volunteer check-in" link for anyone who can
   check volunteers in.
+
+== Closed screens fix (0.11.2) ==
+- Fixed: the TVs could go plain black instead of showing the "Closed"
+  picture or the logo, when those pictures come from a different web
+  address than the site (for example a CDN or image-speedup plugin).
+- If a picture still can't load, the TV now shows a red "SORRY WE'RE
+  CLOSED" sign instead of a black screen.

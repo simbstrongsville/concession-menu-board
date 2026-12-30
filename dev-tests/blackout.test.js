@@ -1,6 +1,7 @@
 // Closed button: the phone page puts "Sorry we're closed" on menu TVs and the
 // logo on photo TVs, and brings the menu back, live.
-// Standalone: fakes the REST API in Playwright, no WordPress needed.
+// Standalone: fakes the REST API in Playwright, no WordPress needed. Runs on
+// https so the Cache API is on, like on the Pis.
 //   node dev-tests/blackout.test.js
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -14,7 +15,7 @@ const items = [
 	{ id: 2, name: 'Nachos', price_cents: 400, category_id: 1, sold_out: false, hidden: false, order: 20, source: 'local' },
 	{ id: 3, name: 'Water', price_cents: 200, category_id: 2, sold_out: false, hidden: false, order: 10, source: 'local' }
 ];
-const brand = { bg: '#10261a', panel: '#2a5335', text: '#fff', accent: '#fff', soldout: '#e5484d', logo: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" rx="60" fill="#2a5335"/><text x="300" y="240" font-size="120" text-anchor="middle" fill="#fff" font-family="sans-serif">LOGO</text></svg>'), payments: null, closed_image: 'http://t/assets/closed-sign.webp' };
+const brand = { bg: '#10261a', panel: '#2a5335', text: '#fff', accent: '#fff', soldout: '#e5484d', logo: 'https://cdn.t/logo.svg' /* another domain (CDN): its saved copy is unreadable to the page */, payments: null, closed_image: 'https://t/assets/closed-sign.webp' };
 const sections = [
 	{ id: 1, name: 'Food', items: items.slice(0, 2).map(i => ({ ...i, price_display: '$' + i.price_cents / 100 })) },
 	{ id: 2, name: 'Drinks', items: [{ ...items[2], price_display: '$2' }] }
@@ -30,13 +31,13 @@ function screen(type) {
 
 const tvHtml = (slug, type) => `<!doctype html><html><head><meta charset="utf-8"><style>${fs.readFileSync(R + 'display.css')}</style></head>
 <body class="cmb-screen cmb-type-${type}"><div id="cmb-root"></div><div id="cmb-status"></div>
-<script>window.CMB_BOOT=${JSON.stringify({ slug, screenApi: 'http://t/api/screen/' + type, versionApi: 'http://t/api/version', swUrl: '', swScope: '', pollMs: 500, initial: screen(type) })};</script>
+<script>window.CMB_BOOT=${JSON.stringify({ slug, screenApi: 'https://t/api/screen/' + type, versionApi: 'https://t/api/version', swUrl: '', swScope: '', pollMs: 500, initial: screen(type) })};</script>
 <script>${fs.readFileSync(R + 'display.js')}</script></body></html>`;
 const phoneHtml = () => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>${fs.readFileSync(R + 'manage.css')}${fs.readFileSync(R + 'nav.css')}</style></head><body><div id="app"></div>
 <script>window.CMB_NAV=${JSON.stringify({ current: 'menu', user: 'Volunteer', links: [{ id: 'menu', label: 'Menu board', url: '#' }], logout: '#' })};</script>
 <script>${fs.readFileSync(R + 'nav.js')}</script>
-<script>window.CMB_MANAGE={api:'http://t/api/',mediaApi:'',nonce:'n'};</script>
+<script>window.CMB_MANAGE={api:'https://t/api/',mediaApi:'',nonce:'n'};</script>
 <script>${fs.readFileSync(R + 'manage.js')}</script></body></html>`;
 
 async function api(route) {
@@ -64,7 +65,7 @@ const isSign = p => p.evaluate(() => {
 // Picture on black, as big as it fits: touches (nearly) both sides or top and bottom.
 const isPic = (p, want) => p.evaluate((want) => {
 	const i = document.querySelector('.cmb-closed-img'); if (!i || !i.complete || !i.naturalWidth || document.querySelector('.cmb-slide')) return false;
-	if (want === 'sign' ? !/closed-sign|^blob:/.test(i.src) : !/^data:|^blob:/.test(i.src)) return false;
+	if (want === 'sign' ? !/closed-sign|^blob:/.test(i.src) : !/logo|^blob:/.test(i.src)) return false;
 	const r = i.getBoundingClientRect(), s = Math.min(r.width / i.naturalWidth, r.height / i.naturalHeight);
 	const w = i.naturalWidth * s, h = i.naturalHeight * s, pad = want === 'sign' ? 0.95 : 0.85;
 	return getComputedStyle(document.body).backgroundColor === 'rgb(0, 0, 0)' && (w > innerWidth * pad || h > innerHeight * pad);
@@ -79,10 +80,11 @@ const shot = process.env.SHOTS || '/tmp';
 	async function page(vp, html, dpr) {
 		const p = await (await b.newContext({ viewport: vp, deviceScaleFactor: dpr || 1 })).newPage();
 		p.on('pageerror', e => errs.push(e.message));
-		await p.route('http://t/api/**', api);
-		await p.route('http://t/assets/closed-sign.webp', r => r.fulfill({ contentType: 'image/webp', body: fs.readFileSync(R + 'closed-sign.webp') }));
-		await p.route('http://t/page', r => r.fulfill({ contentType: 'text/html', body: html }));
-		await p.goto('http://t/page');
+		await p.route('https://t/api/**', api);
+		await p.route('https://cdn.t/logo.svg', r => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" rx="60" fill="#2a5335"/><text x="300" y="240" font-size="120" text-anchor="middle" fill="#fff" font-family="sans-serif">LOGO</text></svg>' }));
+		await p.route('https://t/assets/closed-sign.webp', r => r.fulfill({ contentType: 'image/webp', body: fs.readFileSync(R + 'closed-sign.webp') }));
+		await p.route('https://t/page', r => r.fulfill({ contentType: 'text/html', body: html }));
+		await p.goto('https://t/page');
 		return p;
 	}
 	const menuTv = await page({ width: 1080, height: 1920 }, tvHtml('football-menu', 'menu'));
@@ -124,6 +126,24 @@ const shot = process.env.SHOTS || '/tmp';
 	await photoTv.screenshot({ path: shot + '/closed-logo-landscape.png' });
 	await photoTv.waitForTimeout(3500); // a slide change would have happened here
 	ok(await isLogo(photoTv), 'photo TV stays on the logo (slideshow stopped)');
+
+	// Something else changes while closed (a sync, a sold-out tap): nothing moves.
+	bump();
+	await menuTv.waitForTimeout(1200);
+	ok(await isPic(menuTv, 'sign'), 'menu TV still shows the picture after another change');
+	ok(await isLogo(photoTv), 'photo TV still shows the logo after another change');
+
+	// A picture that can't load falls back to the red text sign, never black.
+	brand.closed_image = 'https://t/assets/missing.webp';
+	bump();
+	await menuTv.waitForSelector('.cmb-closed-text', { timeout: 3000 });
+	ok(await isSign(menuTv), 'broken picture -> red sign');
+	bump();
+	await menuTv.waitForTimeout(1200);
+	ok(await isSign(menuTv), 'red sign stays red after another change');
+	brand.closed_image = 'https://t/assets/closed-sign.webp';
+	bump();
+	await menuTv.waitForSelector('.cmb-closed-img', { timeout: 3000 });
 
 	// A TV restarting during blackout starts black.
 	await menuTv.reload();

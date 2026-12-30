@@ -21,6 +21,7 @@
 	var slideTimer = null;
 	var slideIndex = -1;
 	var renderedKey = '';
+	var closedClass = '';
 	// Vary where each photo zooms toward so it doesn't feel repetitive.
 	var ZOOM_ORIGINS = ['50% 50%', '30% 40%', '70% 40%', '40% 65%', '60% 60%'];
 
@@ -145,26 +146,42 @@
 		var portrait = window.innerHeight > window.innerWidth;
 		var key = JSON.stringify(['closed', pic, portrait]);
 		cacheMedia([state.brand.closed_image, state.brand.logo]);
-		if (key === renderedKey) return;
+		if (key === renderedKey) {
+			// render() just reset the body classes: put this screen's back.
+			if (closedClass) document.body.className += ' ' + closedClass;
+			return;
+		}
 		renderedKey = key;
 		root.innerHTML = '';
 		if (pic) {
-			document.body.className += ' cmb-closed-pic';
+			closedClass = 'cmb-closed-pic';
+			document.body.className += ' ' + closedClass;
 			var box = el('div', 'cmb-closed cmb-closed-pic-box' + (state.screen.type === 'media' ? ' is-logo' : ''));
 			var img = el('img', 'cmb-closed-img');
 			img.alt = '';
-			mediaUrl(pic).then(function (u) { img.src = u; });
+			// Never leave a black screen: if the picture can't load, show the sign.
+			img.onerror = function () { if (img.parentNode && state.blackout) closedSign(); };
+			// Plain src (not a blob from our cache): the service worker hands out
+			// the saved copy offline, and this also works for pictures on another
+			// domain (a CDN), whose saved copy can't be read from the page.
+			img.src = pic;
 			box.appendChild(img);
 			root.appendChild(box);
 			return;
 		}
-		document.body.className += ' cmb-closed-sign';
+		closedSign();
+	}
+
+	function closedSign() {
+		root.innerHTML = '';
+		document.body.className = document.body.className.replace(' cmb-closed-pic', '') + ' cmb-closed-sign';
+		closedClass = 'cmb-closed-sign';
 		var sign = el('div', 'cmb-closed cmb-closed-sign-box');
 		var text = el('div', 'cmb-closed-text', 'Sorry we\'re closed');
 		sign.appendChild(text);
 		root.appendChild(sign);
 		fitClosed(sign, text);
-		if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitClosed(sign, text); });
+		if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (text.parentNode) fitClosed(sign, text); });
 	}
 
 	// Largest font size where the words fit without breaking inside a word.
@@ -506,7 +523,7 @@
 		if (!hasCaches || !navigator.onLine) return;
 		caches.open(MEDIA_CACHE).then(function (c) {
 			urls.forEach(function (url) {
-				if (!url) return;
+				if (!url || !/^https?:/.test(url)) return;
 				c.match(url).then(function (hit) {
 					if (hit) return;
 					fetch(url, url.indexOf(location.origin) === 0 ? {} : { mode: 'no-cors' })
@@ -525,6 +542,7 @@
 		[state.brand.closed_image, state.brand.logo].forEach(function (u) { if (u) wanted[u] = true; });
 		caches.open(MEDIA_CACHE).then(function (c) {
 			Object.keys(wanted).forEach(function (url) {
+				if (!/^https?:/.test(url)) return;
 				c.match(url).then(function (hit) {
 					if (hit) return;
 					var sameOrigin = url.indexOf(location.origin) === 0;
