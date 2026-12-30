@@ -1,5 +1,5 @@
 === Concession Menu Board ===
-Version: 0.11.0 (updates from GitHub through the normal WordPress Plugins screen)
+Version: 0.11.2 (updates from GitHub through the normal WordPress Plugins screen)
 
 == Install ==
 1. WordPress admin > Plugins > Add New > Upload Plugin, choose concession-menu-board.zip, Activate.
