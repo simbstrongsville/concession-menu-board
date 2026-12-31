@@ -91,7 +91,7 @@ const BTN = '[data-cmb-nav]';
 		await p.goto(base + pages.checkin); await login(p, u); await p.click(BTN);
 		ok(u + ' menu', JSON.stringify(await labels(p)) === JSON.stringify(want), await labels(p));
 		ok(u + ' inventory ' + inv, (await p.goto(base + pages.inventory)).status() === inv);
-		if (u === 'admin') { await p.waitForSelector(BTN); ok('admin keeps Settings link', await p.locator('.top a >> text=Settings').count() === 1); }
+		if (u === 'admin') { await p.waitForSelector(BTN); ok('no Settings link on inventory', await p.locator('.top a').count() === 0); }
 	}));
 	ok('no script errors', !errs.length, errs);
 	console.log(fails ? fails + ' FAILED' : 'ALL PASS');
