@@ -76,7 +76,7 @@ basketball has 2 horizontal TVs (same split). The TVs are **1920x1080**, not 4K.
 ```
 concession-menu-board.php   Header, constants, capabilities, requires, activation
 includes/
-  roles.php          Menu Editor role; caps cmb_edit_menu / cmb_manage / cmb_view_sales
+  roles.php          Menu Editor + Concessions Lead roles; caps cmb_edit_menu / cmb_manage / cmb_view_sales
   post-types.php     cmb_item CPT + cmb_category taxonomy, cmb_get_item(), price format
   store.php          Change version (cmb_version) + bump hooks, menu payload, item CRUD,
                      merge sections, reorder, clear sold out
@@ -84,8 +84,8 @@ includes/
   square-sync.php    Catalog -> items sync (hourly cron + on demand)
   rest.php           /wp-json/cmb/v1/* (version, menu, items, reorder, sold-out/reset, sync)
   screens.php        cmb_screen CPT, /menu-board/<slug>/ TV page, /screen/<slug> API, sw.js
-  manage.php         /menu-board/ phone page, login redirect, shared ⋯ nav (cmb_nav_boot)
-  sales.php          /menu-board/sales/ tally page, /sales API, no-login key link
+  manage.php         /menu-board/ phone page, login redirect, shared ☰ nav (cmb_nav_boot)
+  sales.php          /menu-board/sales/ tally page, /sales API
   updater.php        GitHub release updates
   admin.php          Item meta boxes, list columns, section merge/order, Settings page
   admin-screens.php  Screen editor box (type, sections, media, switches)
@@ -94,7 +94,7 @@ assets/
   sw.js              Service worker (served via PHP with the version substituted)
   manage.js/.css     Phone page
   sales.js/.css      Sales tally
-  nav.js/.css        Shared ⋯ menu for phone page + sales tally
+  nav.js/.css        Shared ☰ menu for all the phone pages
   admin.js           wp-admin media pickers, color pickers
 pi/                  Raspberry Pi start scripts (not in the plugin zip)
 dev-tests/           Test scripts (not in the zip); see dev-tests/README.md
@@ -230,9 +230,13 @@ routes. Every page has a `?cmb_…=` fallback for sites without pretty links.
   reach the rest of wp-admin. Editors get `cmb_edit_menu`; Administrators get
   all three caps.
 - Sales: admins always; Menu Editors only if "Menu Editors can see sales" is
-  ticked (granted through a `user_has_cap` filter). Optional no-login link
-  `?key=<32 chars>` (settings: turn on / make new / turn off; compared with
-  `hash_equals`, noindex + no-referrer).
+  ticked (granted through a `user_has_cap` filter). Always behind a login: the
+  no-login `?key=` link was removed in 0.12.0 (Bob's request). Don't bring it back.
+- **Concessions Lead** role (`cmb_concessions_lead`, 0.12.0, Bob's request: "a
+  special group for logins"): the concessions head and assistant, the only
+  users of the phone pages. Menu Editor caps + `cmb_view_sales`, plus
+  `vsu_checkin` (volunteer-signup) and `cinv_use` (concession-inventory).
+  Lands on `/menu-board/`.
 - Closed screens ("blackout", 0.9.0): option `cmb_blackout` ('1' = on), set via
   `cmb_set_blackout()` / `POST /cmb/v1/blackout {on}` (cmb_edit_menu), which
   bumps the version. The screen payload carries `blackout`; `display.js`
@@ -246,11 +250,14 @@ routes. Every page has a `?cmb_…=` fallback for sites without pretty links.
   `mediaUrl()` is empty for a cross-origin/CDN picture (opaque response),
   which was the 0.11.0 "TVs went black" bug fixed in 0.11.2. The phone page's red footer button ("Show "Closed" on
   the screens" / "Show the menu again") toggles it, confirm only when closing.
-- The phone page and sales tally share one ⋯ menu (`nav.js`,
-  `cmb_nav_boot()`): signed-in user, Menu board, Sales tally, Log out. Sync,
-  screens and settings live only in wp-admin (0.8.0 removed them from the
-  phone). Filter `cmb_nav_links` lets other plugins add items; the
-  Volunteer Signup plugin adds "Volunteer check-in" (0.11.1).
+- The phone pages share one ☰ menu, top left (0.12.0, Bob's request; it was ⋯
+  on the right): `nav.js`, `cmb_nav_boot()`: signed-in user, Menu board, Sales
+  tally, Volunteer check-in, Inventory, Log out. Sync, screens and settings
+  live only in wp-admin (0.8.0 removed them from the phone). Filter
+  `cmb_nav_links` lets other plugins add items; volunteer-signup and
+  concession-inventory do, and print the button with `cmb_nav_button()` /
+  `CMBNav.button()`. They check `function_exists( 'cmb_nav_button' )`, so keep
+  that name.
 
 ## Raspberry Pi setup
 

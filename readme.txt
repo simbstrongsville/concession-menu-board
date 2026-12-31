@@ -109,7 +109,7 @@ vertical TV best.
 
 == Sales tally (new in 0.5.1) ==
 https://your-site/menu-board/sales/ (also Menu Board > Sales tally in wp-admin,
-and the ⋯ menu on the phone page). One screen for a phone, tablet or computer:
+and the ☰ menu on the phone page). One screen for a phone, tablet or computer:
 number of sales, items sold, cash, credit card (before tips), tips, any
 other tender (gift card etc.), refunds, and the grand total, plus how many of
 each product sold. Opens on today and updates every 15 seconds; pick another
@@ -120,11 +120,7 @@ Administrators can always see it. Tick "Menu Editors (volunteers) can see
 sales too" in Settings to let volunteers in. Reads Square's Orders API only
 (ORDERS_READ); nothing is written to Square. Results are cached 15 seconds so
 many viewers don't multiply calls to Square.
-No-login link (0.5.1): Settings > Sales tally > "Turn on the no-login link"
-gives https://your-site/menu-board/sales/?key=<32-character secret>. Anyone
-with that link sees the tally in any browser without logging in; it is not
-linked from the site, and pages send noindex and no-referrer. "Make a new
-link" turns the old one off immediately; "Turn off the link" disables it.
+Everyone has to log in to see it (the no-login link was removed in 0.12.0).
 
 == Pi start-up fix (0.5.2) ==
 A TV that came up black after menu-start.html opened the screen (and only
@@ -209,3 +205,15 @@ https://github.com/simbstrongsville/concession-menu-board/releases
   address than the site (for example a CDN or image-speedup plugin).
 - If a picture still can't load, the TV now shows a red "SORRY WE'RE
   CLOSED" sign instead of a black screen.
+
+== ☰ menu, Concessions Lead logins (0.12.0) ==
+- The ⋯ menu is now a ☰ button at the top left, on the menu board, sales
+  tally, volunteer check-in and inventory pages. "Inventory" is in the menu
+  for people who can open it. Update Volunteer Sign Up (0.10.0) and Concession
+  Inventory (0.4.0) too, so the menu shows on their pages.
+- New role for the concessions head and assistant: Concessions Lead. It opens
+  those four pages without giving access to the rest of the website. Go to
+  Users > Add New (or edit a user) and set Role to "Concessions Lead". They
+  land on the menu board after logging in.
+- All four pages need a login. The sales tally's no-login link is gone; an old
+  link now asks for a login. The TVs still show the menu without one.

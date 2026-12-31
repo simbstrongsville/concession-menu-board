@@ -10,6 +10,7 @@
  *
  * Who can see it: anyone with the cmb_view_sales capability (Administrators),
  * plus Menu Editors when "Menu Editors can see sales" is ticked in settings.
+ * Always behind a login; the old no-login ?key= link was removed in 0.12.0.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -43,21 +44,6 @@ add_filter(
 
 function cmb_sales_url() {
 	return get_option( 'permalink_structure' ) ? home_url( '/menu-board/sales/' ) : add_query_arg( 'cmb_sales', '1', home_url( '/' ) );
-}
-
-/**
- * Private no-login link: /menu-board/sales/?key=<secret>. Off unless a key
- * has been made in settings; making a new key turns the old link off.
- */
-function cmb_sales_key_ok( $key ) {
-	$settings = cmb_settings();
-	$saved    = (string) $settings['sales_key'];
-	return '' !== $saved && is_string( $key ) && '' !== $key && hash_equals( $saved, $key );
-}
-
-function cmb_sales_secret_url() {
-	$settings = cmb_settings();
-	return $settings['sales_key'] ? add_query_arg( 'key', rawurlencode( $settings['sales_key'] ), cmb_sales_url() ) : '';
 }
 
 // Optional: let Menu Editors see the tally.
@@ -105,18 +91,14 @@ add_action(
 			array(
 				'methods'             => 'GET',
 				'callback'            => 'cmb_rest_sales',
-				'permission_callback' => function ( WP_REST_Request $request ) {
-					return current_user_can( CMB_CAP_SALES ) || cmb_sales_key_ok( $request->get_param( 'key' ) );
+				'permission_callback' => function () {
+					return current_user_can( CMB_CAP_SALES );
 				},
 				'args'                => array(
 					'date' => array(
 						'type'    => 'string',
 						'default' => '',
 						'pattern' => '^(\d{4}-\d{2}-\d{2})?$',
-					),
-					'key'  => array(
-						'type'    => 'string',
-						'default' => '',
 					),
 				),
 			)
@@ -456,18 +438,7 @@ add_action(
 		}
 		nocache_headers();
 		header( 'X-Robots-Tag: noindex, nofollow' );
-		header( 'Referrer-Policy: no-referrer' ); // Don't leak the secret link to other sites.
-		$key = isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-		if ( cmb_sales_key_ok( $key ) ) {
-			cmb_output_sales_page( $key );
-			exit;
-		}
-		if ( '' !== $key ) {
-			status_header( 403 );
-			echo '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><body style="font:16px system-ui;padding:2em">';
-			echo esc_html__( 'This sales link is no longer valid. Ask an administrator for the current link.', 'concession-menu-board' );
-			exit;
-		}
+		header( 'Referrer-Policy: no-referrer' );
 		if ( ! is_user_logged_in() ) {
 			wp_safe_redirect( wp_login_url( cmb_sales_url() ) );
 			exit;
@@ -485,20 +456,14 @@ add_action(
 	4
 );
 
-function cmb_output_sales_page( $key = '' ) {
+function cmb_output_sales_page() {
 	header( 'Content-Type: text/html; charset=utf-8' );
 	$b    = cmb_brand();
-	$boot = $key
-		? array(
-			'api'  => rest_url( 'cmb/v1/sales' ),
-			'key'  => $key,
-			'logo' => $b['logo'],
-		)
-		: array(
-			'api'   => rest_url( 'cmb/v1/sales' ),
-			'nonce' => wp_create_nonce( 'wp_rest' ),
-			'logo'  => $b['logo'],
-		);
+	$boot = array(
+		'api'   => rest_url( 'cmb/v1/sales' ),
+		'nonce' => wp_create_nonce( 'wp_rest' ),
+		'logo'  => $b['logo'],
+	);
 	$css = CMB_URL . 'assets/sales.css?ver=' . rawurlencode( CMB_VERSION );
 	$js  = CMB_URL . 'assets/sales.js?ver=' . rawurlencode( CMB_VERSION );
 	?>
@@ -519,7 +484,7 @@ function cmb_output_sales_page( $key = '' ) {
 <?php endif; ?>
 <title><?php esc_html_e( 'Sales tally', 'concession-menu-board' ); ?></title>
 <link rel="stylesheet" href="<?php echo esc_url( $css ); ?>">
-<?php cmb_nav_assets( $key ? null : 'sales' ); // The no-login link gets no menu. ?>
+<?php cmb_nav_assets( 'sales' ); ?>
 <style>:root{--brand:<?php echo esc_html( $b['panel'] ); ?>;--brand-dark:<?php echo esc_html( $b['bg'] ); ?>}</style>
 </head>
 <body>

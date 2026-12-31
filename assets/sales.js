@@ -42,9 +42,11 @@
 	function load() {
 		clearTimeout(timer);
 		state.loading = true;
-		var url = B.api + (B.api.indexOf('?') < 0 ? '?' : '&') + 'date=' + encodeURIComponent(state.date) + (B.key ? '&key=' + encodeURIComponent(B.key) : '') + '&_=' + Date.now();
-		fetch(url, { headers: B.nonce ? { 'X-WP-Nonce': B.nonce } : {}, credentials: B.key ? 'omit' : 'same-origin', cache: 'no-store' })
+		var url = B.api + (B.api.indexOf('?') < 0 ? '?' : '&') + 'date=' + encodeURIComponent(state.date) + '&_=' + Date.now();
+		fetch(url, { headers: { 'X-WP-Nonce': B.nonce }, credentials: 'same-origin', cache: 'no-store' })
 			.then(function (r) {
+				// Signed out: reload, which goes to the login page and comes back here.
+				if (r.status === 401 || r.status === 403) location.reload();
 				return r.json().then(function (j) {
 					if (!r.ok) throw new Error(j && j.message ? j.message : 'HTTP ' + r.status);
 					return j;
@@ -111,6 +113,7 @@
 		// Header.
 		var head = el('header', 'head');
 		var brand = el('div', 'brand');
+		brand.innerHTML = window.CMBNav ? window.CMBNav.button() : '';
 		if (B.logo) { var lg = el('img', 'logo'); lg.src = B.logo; lg.alt = ''; brand.appendChild(lg); }
 		var titles = el('div');
 		titles.appendChild(el('h1', '', 'Sales tally'));
@@ -142,8 +145,6 @@
 			controls.appendChild(todayBtn);
 		}
 		head.appendChild(controls);
-		var nav = window.CMBNav ? window.CMBNav.button() : '';
-		if (nav) { head.classList.add('has-nav'); head.insertAdjacentHTML('beforeend', nav); }
 		app.appendChild(head);
 
 		if (state.error) app.appendChild(el('p', 'error', state.error));

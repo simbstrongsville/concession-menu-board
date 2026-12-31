@@ -1,4 +1,5 @@
-/* Concession Menu Board: the ⋯ menu shared by the phone page and the sales tally.
+/* Concession Menu Board: the ☰ menu (top left) shared by the phone pages:
+ * menu board, sales tally, and the check-in and inventory pages of our other plugins.
  * Reads window.CMB_NAV = { current, user, links: [{ id, label, url }], logout }.
  * Pages put CMBNav.button() in their header; the menu itself lives outside
  * #app so it survives the pages re-rendering. */
@@ -6,6 +7,7 @@
 	'use strict';
 	var N = window.CMB_NAV;
 	var menu = null;
+	var ICON = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>';
 
 	function esc(s) {
 		return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -38,7 +40,9 @@
 		var r = btn.getBoundingClientRect();
 		var box = menu.querySelector('.cmb-nav-menu');
 		box.style.top = Math.round(r.bottom + 6) + 'px';
-		box.style.right = Math.max(8, Math.round(document.documentElement.clientWidth - r.right)) + 'px';
+		var width = document.documentElement.clientWidth;
+		if (r.left + r.width / 2 < width / 2) box.style.left = Math.max(8, Math.round(r.left)) + 'px';
+		else box.style.right = Math.max(8, Math.round(width - r.right)) + 'px'; // Volunteer Sign Up before 0.10.0 has it on the right.
 		document.body.appendChild(menu);
 		sync();
 		var first = menu.querySelector('.cmb-nav-item');
@@ -60,10 +64,10 @@
 	document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
 	window.CMBNav = {
-		// Header button markup; empty when there's nothing to show (e.g. the no-login sales link).
+		// Header button markup; empty when there's nothing to show.
 		button: function () {
 			if (!N || (!N.links.length && !N.logout)) return '';
-			return '<button type="button" class="cmb-nav-btn" data-cmb-nav aria-haspopup="true" aria-expanded="' + !!menu + '" aria-label="Menu">⋯</button>';
+			return '<button type="button" class="cmb-nav-btn" data-cmb-nav aria-haspopup="true" aria-expanded="' + !!menu + '" aria-label="Menu">' + ICON + '</button>';
 		},
 		close: close
 	};

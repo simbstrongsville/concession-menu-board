@@ -430,13 +430,6 @@ function cmb_sanitize_settings( $input ) {
 	$out['skip_patterns']      = isset( $input['skip_patterns'] ) ? sanitize_textarea_field( $input['skip_patterns'] ) : '';
 	$out['auto_sync']          = empty( $input['auto_sync'] ) ? 0 : 1;
 	$out['sales_for_editors']  = empty( $input['sales_for_editors'] ) ? 0 : 1;
-	$key_action                = isset( $input['sales_key_action'] ) ? sanitize_key( $input['sales_key_action'] ) : '';
-	$out['sales_key']          = $old['sales_key'];
-	if ( 'new' === $key_action ) {
-		$out['sales_key'] = wp_generate_password( 32, false, false );
-	} elseif ( 'off' === $key_action ) {
-		$out['sales_key'] = '';
-	}
 	$out['payment_label']      = isset( $input['payment_label'] ) ? sanitize_text_field( $input['payment_label'] ) : $old['payment_label'];
 	$out['payment_types']      = isset( $input['payment_types'] ) ? sanitize_textarea_field( $input['payment_types'] ) : $old['payment_types'];
 	$out['brand_logo_id']      = isset( $input['brand_logo_id'] ) ? absint( $input['brand_logo_id'] ) : $old['brand_logo_id'];
@@ -619,20 +612,7 @@ function cmb_render_settings_page() {
 					<td>
 						<p><a href="<?php echo esc_url( cmb_sales_url() ); ?>" target="_blank"><?php echo esc_html( cmb_sales_url() ); ?></a></p>
 						<label><input type="checkbox" name="cmb_settings[sales_for_editors]" value="1" <?php checked( $settings['sales_for_editors'] ); ?> /> <?php esc_html_e( 'Menu Editors (volunteers) can see sales too', 'concession-menu-board' ); ?></label>
-						<p class="description"><?php esc_html_e( 'A live running total of today\'s sales from Square, for a phone, tablet or computer. Administrators can always see it. It only reads from Square.', 'concession-menu-board' ); ?></p>
-						<h4 style="margin:1.2em 0 .4em"><?php esc_html_e( 'Link that works without logging in', 'concession-menu-board' ); ?></h4>
-						<?php if ( $settings['sales_key'] ) : ?>
-							<p><input type="text" readonly class="large-text code" id="cmb_sales_secret" value="<?php echo esc_attr( cmb_sales_secret_url() ); ?>" onclick="this.select()" />
-							<button type="button" class="button" onclick="var i=document.getElementById('cmb_sales_secret');i.select();navigator.clipboard&&navigator.clipboard.writeText(i.value);this.textContent='<?php echo esc_js( __( 'Copied', 'concession-menu-board' ) ); ?>';"><?php esc_html_e( 'Copy', 'concession-menu-board' ); ?></button></p>
-							<p class="description"><?php esc_html_e( 'Anyone who has this link can see sales, in any browser, without a login. It is not linked anywhere on the website and search engines are told not to list it. Share it only with people who should see sales.', 'concession-menu-board' ); ?></p>
-							<p>
-								<button type="submit" class="button" name="cmb_settings[sales_key_action]" value="new" onclick="return confirm('<?php echo esc_js( __( 'Make a new link? The current link stops working right away.', 'concession-menu-board' ) ); ?>');"><?php esc_html_e( 'Make a new link (old one stops working)', 'concession-menu-board' ); ?></button>
-								<button type="submit" class="button" name="cmb_settings[sales_key_action]" value="off"><?php esc_html_e( 'Turn off the link', 'concession-menu-board' ); ?></button>
-							</p>
-						<?php else : ?>
-							<p class="description"><?php esc_html_e( 'Off. Turn it on to get a private link with a long secret code that opens the sales tally in any browser without a login.', 'concession-menu-board' ); ?></p>
-							<p><button type="submit" class="button" name="cmb_settings[sales_key_action]" value="new"><?php esc_html_e( 'Turn on the no-login link', 'concession-menu-board' ); ?></button></p>
-						<?php endif; ?>
+						<p class="description"><?php esc_html_e( 'A live running total of today\'s sales from Square, for a phone, tablet or computer. Everyone has to log in to see it, and Administrators always can. It only reads from Square.', 'concession-menu-board' ); ?></p>
 					</td>
 				</tr>
 			</table>

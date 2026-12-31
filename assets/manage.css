@@ -5,7 +5,7 @@ html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.
 button, input, select { font: inherit; color: inherit; }
 .loading { padding: 3em 1em; text-align: center; color: var(--muted); }
 
-.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; min-height: 50px; padding: calc(env(safe-area-inset-top) + 3px) 6px 3px 16px; background: var(--brand-dark); color: #fff; }
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 6px; min-height: 50px; padding: calc(env(safe-area-inset-top) + 3px) 16px 3px 6px; background: var(--brand-dark); color: #fff; }
 .top h1 { margin: 0; font-size: 19px; letter-spacing: .02em; }
 
 .bar { position: sticky; top: 50px; z-index: 4; background: var(--bg); padding: 10px 12px 6px; border-bottom: 1px solid var(--line); }

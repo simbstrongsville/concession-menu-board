@@ -102,8 +102,9 @@ add_action(
 );
 
 /**
- * The ⋯ menu shared by the phone page and the sales tally: the same links, in
- * the same order, on both. $current is 'menu' or 'sales'.
+ * The ☰ menu shared by the phone pages: the same links, in the same order, on
+ * all of them. $current is 'menu', 'sales', or the id another plugin gave its
+ * own link.
  */
 function cmb_nav_boot( $current ) {
 	$links = array();
@@ -122,25 +123,46 @@ function cmb_nav_boot( $current ) {
 		);
 	}
 	/**
-	 * Other plugins can add pages to the ⋯ menu, e.g. the Volunteer Signup
-	 * plugin adds "Volunteer check-in" for users who can check people in.
+	 * Other plugins can add pages to the ☰ menu: Volunteer Sign Up adds
+	 * "Volunteer check-in", Concession Inventory adds "Inventory", each only
+	 * for users who can open it.
 	 * Each link: array( 'id' => ..., 'label' => ..., 'url' => ... ).
 	 */
 	$links = array_values( (array) apply_filters( 'cmb_nav_links', $links, $current ) );
+	// Logging out goes to the login page, and logging in comes back here.
+	$here = cmb_manage_url();
+	foreach ( $links as $link ) {
+		if ( $current === $link['id'] ) {
+			$here = $link['url'];
+		}
+	}
 	return array(
 		'current' => $current,
 		'user'    => wp_get_current_user()->display_name,
 		'links'   => $links,
-		'logout'  => wp_logout_url( 'sales' === $current ? cmb_sales_url() : cmb_manage_url() ),
+		// It comes back escaped for HTML, and nav.js escapes it again.
+		'logout'  => str_replace( '&amp;', '&', wp_logout_url( $here ) ),
 	);
 }
 
-/** <link>/<script> tags for the shared ⋯ menu. */
+/**
+ * <link>/<script> tags for the shared ☰ menu. The page puts CMBNav.button()
+ * (or cmb_nav_button() from PHP) first in its header, on the left.
+ */
 function cmb_nav_assets( $current ) {
 	$ver = rawurlencode( CMB_VERSION );
 	echo '<link rel="stylesheet" href="' . esc_url( CMB_URL . 'assets/nav.css?ver=' . $ver ) . '">' . "\n";
-	echo '<script>window.CMB_NAV = ' . wp_json_encode( null === $current ? null : cmb_nav_boot( $current ) ) . ';</script>' . "\n";
+	echo '<script>window.CMB_NAV = ' . wp_json_encode( cmb_nav_boot( $current ) ) . ';</script>' . "\n";
 	echo '<script src="' . esc_url( CMB_URL . 'assets/nav.js?ver=' . $ver ) . '"></script>' . "\n"; // phpcs:ignore WordPress.WP.EnqueuedResources
+}
+
+/**
+ * The ☰ button for a header printed by PHP; call cmb_nav_assets() first. Our
+ * other plugins also check that this function exists to know the menu opens
+ * from the left (0.12.0).
+ */
+function cmb_nav_button() {
+	return '<script>document.write(window.CMBNav.button());</script>';
 }
 
 function cmb_output_manage_page() {

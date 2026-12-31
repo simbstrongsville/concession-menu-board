@@ -45,4 +45,5 @@ container went away, so expect to rebuild them before these run again:
 | `photo.test.js` | Landscape/portrait photo upload from the phone; each TV shape gets its photo |
 | `screens.test.js` | Menu screen fits portrait and landscape, live update without reload, sold-out never resizes text |
 | `fit.js`, `margin.js`, `fx.js` | Product photo shown whole above the name box; transitions don't repeat back to back |
-| `sales.test.js`, `sales-link.test.js` | Sales tally numbers, permissions, no-login link on/off/rotate |
+| `sales.test.js` | Sales tally numbers, permissions |
+| `nav.test.js` | The four phone pages with all three plugins active: login needed, Concessions Lead role, ☰ menu top left. Header of the file says how to run it |

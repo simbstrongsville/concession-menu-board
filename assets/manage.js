@@ -122,7 +122,7 @@
 		var cats = data.categories.concat([{ id: 0, name: 'No section' }]);
 
 		var h = '';
-		h += '<header class="top"><h1>Menu Board</h1>' + window.CMBNav.button() + '</header>';
+		h += '<header class="top">' + window.CMBNav.button() + '<h1>Menu Board</h1></header>';
 		if (data.blackout) h += '<p class="blackout-note">The TVs are showing "Sorry we\'re closed" right now. Tap <b>Show the menu again</b> at the bottom to bring the menu back.</p>';
 		if (ui.reorder) {
 			h += '<div class="bar reorder-bar"><p>Drag <b>≡</b> to change the order on the screens.</p><button class="btn" data-act="reorder-done">Done</button></div>';

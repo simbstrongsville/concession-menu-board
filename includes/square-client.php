@@ -30,7 +30,6 @@ function cmb_settings() {
 		'payment_label'      => 'We accept',
 		'payment_types'      => '',  // One per line, e.g. Cash / Credit & Debit / Apple Pay.
 		'sales_for_editors'  => 0,   // Let Menu Editors open the sales tally page.
-		'sales_key'          => '',  // Secret code for the no-login sales link; '' = off.
 	);
 	$saved = get_option( 'cmb_settings', array() );
 	return wp_parse_args( is_array( $saved ) ? $saved : array(), $defaults );
