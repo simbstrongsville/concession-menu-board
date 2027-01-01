@@ -231,3 +231,7 @@ Tick the sections you want on each screen, for example Food and Drinks on one an
 == Conveyor belt shows only pictures (0.13.1) ==
 
 The conveyor belt no longer shows names and prices under the pictures. They are on the list above it.
+
+== Footer on the picture screens (0.13.2) ==
+
+Screens with the conveyor belt or picture wall no longer have a logo and headline at the top, so the list and pictures are bigger. Each has one line along the bottom instead: "Proceeds go to Strongsville Music Boosters" with the conveyor belt, and "We accept" with the payment types with the picture wall. To swap them, open the screen under Menu Board > Screens and choose under "Footer". Change the wording under Menu Board > Settings.

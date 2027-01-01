@@ -204,7 +204,7 @@
 	function renderMenu() {
 		stopSlides();
 		var portrait = window.innerHeight > window.innerWidth;
-		var key = JSON.stringify([state.sections, state.screen.headline, state.screen.menu_photos, state.brand, portrait]);
+		var key = JSON.stringify([state.sections, state.screen.headline, state.screen.menu_photos, state.screen.footer, state.brand, portrait]);
 		if (key === renderedKey) return;
 		renderedKey = key;
 		stopWall();
@@ -214,10 +214,11 @@
 		if (layout) prefetchMedia(pics.map(function (i) { return i.image_tile; }));
 
 		var wrap = el('div', 'cmb-menu' + (layout ? ' has-' + layout : ''));
-		// Everything but the payment bar; the picture wall sits beside (or, on
-		// a vertical TV, below) the logo and list.
+		// The picture wall sits beside the list (below it on a vertical TV).
 		var main = layout === 'wall' ? el('div', 'cmb-list-side') : wrap;
-		var head = buildHeader();
+		// Screens with pictures have no logo or headline: a footer instead.
+		var withFooter = !!state.screen.menu_photos;
+		var head = withFooter ? null : buildHeader();
 		if (head) main.appendChild(head);
 
 		// Three equal panels: columns on a landscape TV, rows on a portrait one.
@@ -260,11 +261,12 @@
 			body.appendChild(el('div', 'cmb-wall'));
 			wrap.appendChild(body);
 		}
-		var foot = buildPaymentBar();
+		var foot = withFooter ? buildFooter() : buildPaymentBar();
 		if (foot) wrap.appendChild(foot);
 
 		root.innerHTML = '';
 		root.appendChild(wrap);
+		if (withFooter && foot) fitFooter(foot);
 		fit(slots);
 		if (layout === 'wall') startWall(wrap, pics);
 	}
@@ -414,10 +416,30 @@
 	function buildPaymentBar() {
 		var p = state.brand.payment;
 		if (!p || !p.types || !p.types.length) return null;
-		var bar = el('footer', 'cmb-payments');
+		var bar = el('div', 'cmb-payments');
 		if (p.label) bar.appendChild(el('span', 'cmb-payments-label', p.label));
 		p.types.forEach(function (t) { bar.appendChild(el('span', 'cmb-payment', t)); });
 		return bar;
+	}
+
+	/* Footer of a screen with pictures: one centered line, either the message
+	   or "We accept", so the two TVs share them. */
+	function buildFooter() {
+		var message = state.brand.footer_message;
+		var line = state.screen.footer === 'payment' ? buildPaymentBar()
+			: (message ? el('div', 'cmb-foot-message', message) : null);
+		if (!line) return null;
+		var foot = el('footer', 'cmb-foot');
+		foot.appendChild(line);
+		return foot;
+	}
+
+	/* As large as fits on one line. */
+	function fitFooter(foot) {
+		for (var size = 3.8; size > 1.4; size -= 0.1) {
+			foot.style.fontSize = size + 'vmin';
+			if (foot.firstChild.offsetWidth <= foot.clientWidth * 0.97) return;
+		}
 	}
 
 	function buildHeader() {

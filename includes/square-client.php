@@ -27,6 +27,7 @@ function cmb_settings() {
 		'brand_text'         => '#ffffff',
 		'brand_accent'       => '#ffffff',
 		'brand_soldout'      => '#e5484d',
+		'footer_message'     => 'Proceeds go to Strongsville Music Boosters', // Footer on screens with pictures.
 		'payment_label'      => 'We accept',
 		'payment_types'      => '',  // One per line, e.g. Cash / Credit & Debit / Apple Pay.
 		'sales_for_editors'  => 0,   // Let Menu Editors open the sales tally page.

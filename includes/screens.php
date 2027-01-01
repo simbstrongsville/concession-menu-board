@@ -13,6 +13,7 @@
  *   headline         string   Title at the top of a menu screen (blank = none).
  *   section_ids      int[]    Sections to show (empty = all), in board order.
  *   sold_out_mode    'mark' | 'hide'
+ *   footer           '' (by layout) | 'message' | 'payment'  Footer of a screen with pictures.
  *   menu_photos      '' | 'belt' | 'wall'  Item pictures on a menu screen.
  *   media_ids        int[]    Photos/videos for a media screen, in order.
  *   item_photos      bool     Also show item photos with name and price.
@@ -126,6 +127,7 @@ function cmb_get_screen_config( $screen ) {
 		'section_ids'   => array_values( array_filter( array_map( 'intval', (array) get_post_meta( $id, '_cmb_section_ids', true ) ) ) ),
 		'sold_out_mode' => 'hide' === get_post_meta( $id, '_cmb_sold_out_mode', true ) ? 'hide' : 'mark',
 		'menu_photos'   => cmb_menu_photos( get_post_meta( $id, '_cmb_menu_photos', true ) ),
+		'footer'        => cmb_screen_footer( get_post_meta( $id, '_cmb_footer', true ) ),
 		'media_ids'     => array_values( array_filter( array_map( 'intval', (array) get_post_meta( $id, '_cmb_media_ids', true ) ) ) ),
 		'item_photos'   => (bool) get_post_meta( $id, '_cmb_item_photos', true ),
 		'slide_seconds' => $secs > 0 ? $secs : 8,
@@ -161,6 +163,21 @@ function cmb_menu_photo_layouts() {
 	);
 }
 
+/**
+ * What the footer of a screen with pictures says.
+ */
+function cmb_screen_footers() {
+	return array(
+		''        => __( 'Automatic: the message with the conveyor belt, "We accept" with the picture wall', 'concession-menu-board' ),
+		'message' => __( 'The footer message from Settings', 'concession-menu-board' ),
+		'payment' => __( '"We accept" and the payment types', 'concession-menu-board' ),
+	);
+}
+
+function cmb_screen_footer( $value ) {
+	return array_key_exists( (string) $value, cmb_screen_footers() ) ? (string) $value : '';
+}
+
 function cmb_menu_photos( $value ) {
 	return array_key_exists( (string) $value, cmb_menu_photo_layouts() ) ? (string) $value : '';
 }
@@ -181,6 +198,7 @@ function cmb_brand() {
 		'text'    => $s['brand_text'],
 		'accent'  => $s['brand_accent'],
 		'soldout' => $s['brand_soldout'],
+		'footer_message' => (string) $s['footer_message'],
 		'payment' => array(
 			'label' => (string) $s['payment_label'],
 			'types' => array_values( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', (string) $s['payment_types'] ) ) ) ),
@@ -194,6 +212,9 @@ function cmb_brand() {
 function cmb_build_screen_payload( $screen ) {
 	$config = cmb_get_screen_config( $screen );
 	$menu   = cmb_build_menu();
+	if ( '' === $config['footer'] ) {
+		$config['footer'] = 'wall' === $config['menu_photos'] ? 'payment' : 'message';
+	}
 
 	// Keep only this screen's sections, in the order chosen... board order wins.
 	if ( $config['section_ids'] ) {

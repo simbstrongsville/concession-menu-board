@@ -120,7 +120,7 @@ routes. Every page has a `?cmb_…=` fallback for sites without pretty links.
   order) and `cmb_square_category_id` (one or more; merging adds the source's
   ids to the target so future syncs land there).
 - `cmb_screen` (private CPT): one per TV. Meta `_cmb_screen_type`
-  (menu|media), `headline`, `section_ids`, `sold_out_mode` (mark|hide), `menu_photos`,
+  (menu|media), `headline`, `section_ids`, `sold_out_mode` (mark|hide), `menu_photos`, `footer`,
   `media_ids`, `item_photos`, `slide_seconds`, `photo_captions`,
   `photo_prices`, `photo_zoom`, `transition`. Booleans default **on** unless
   stored as '0'.
@@ -189,6 +189,11 @@ routes. Every page has a `?cmb_…=` fallback for sites without pretty links.
   columns (`columnSplits()`), only with the belt.
 - Wall: all pictures at once, in the row count that makes them biggest; every
   3 s one steps forward and its list line lights up. Below the list on vertical TVs.
+- No logo or headline on these screens (0.13.2, Bob's request): one centered
+  footer line at the very bottom, split over the two TVs: the `footer_message`
+  setting on the belt screen, "We accept" on the wall screen. Screen meta
+  `_cmb_footer` ('' = by layout, `message`, `payment`) swaps them. `fitFooter()`
+  sizes it. Plain menu screens keep the logo on top and the payment bar.
 - Sold-out items and items with no photo are never pictured. With nothing to
   picture the plain menu shows. Photos use `image_tile` (1024 px at most for uploads).
 - `prefetchMedia()` keeps the photos of other screens saved in the same

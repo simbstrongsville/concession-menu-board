@@ -7,7 +7,7 @@ const R = require('path').join(__dirname, '../assets/');
 
 const pic = c => 'https://cdn.t/' + c + '.svg';
 const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="600" height="600" fill="teal"/></svg>';
-const brand = { bg: '#10261a', panel: '#2a5335', text: '#fff', accent: '#fff', soldout: '#e5484d', logo: pic('logo'), payment: { label: 'We accept', types: ['Cash', 'Credit'] }, closed_image: '' };
+const brand = { bg: '#10261a', panel: '#2a5335', text: '#fff', accent: '#fff', soldout: '#e5484d', logo: pic('logo'), footer_message: 'Proceeds go to Your School Music Boosters', payment: { label: 'We accept', types: ['Cash', 'Credit & Debit', 'Apple Pay', 'Google Pay'] }, closed_image: '' };
 const list = (from, n, word) => Array.from({ length: n }, (_, i) => ({
 	id: from + i, name: word + ' ' + (i + 1), price_cents: 300, price_display: '$3', sold_out: false,
 	image: pic(from + i), image_portrait: pic(from + i), image_tile: pic(from + i)
@@ -15,13 +15,13 @@ const list = (from, n, word) => Array.from({ length: n }, (_, i) => ({
 
 let state;
 function reset(photos) {
-	state = { n: 1, blackout: false, photos, sections: photos === 'wall'
+	state = { n: 1, blackout: false, photos, footer: photos === 'wall' ? 'payment' : 'message', sections: photos === 'wall'
 		? [{ id: 3, name: 'Candy', items: list(300, 10, 'Candy') }]
 		: [{ id: 1, name: 'Food', items: list(100, 11, 'Food item') }, { id: 2, name: 'Drinks', items: list(200, 8, 'Drink') }] };
 }
 const screen = () => ({
 	version: '1000-' + state.n, asset_version: 'test', blackout: state.blackout,
-	screen: { slug: 's', type: 'menu', headline: 'Concessions', menu_photos: state.photos, slide_seconds: 3, transition: 'fade' },
+	screen: { slug: 's', type: 'menu', headline: 'Concessions', menu_photos: state.photos, footer: state.footer, slide_seconds: 3, transition: 'fade' },
 	brand, sections: JSON.parse(JSON.stringify(state.sections)), slides: []
 });
 const html = () => `<!doctype html><html><head><meta charset="utf-8"><style>${fs.readFileSync(R + 'display.css')}</style></head>
@@ -68,6 +68,15 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
 			const inside = [...document.querySelectorAll('.cmb-item')].every(i => i.getBoundingClientRect().bottom <= lists.bottom + 1);
 			return apart && inside && pics.bottom <= innerHeight && foot <= innerHeight + 1;
 		});
+		const foot = () => p.evaluate(() => {
+			const f = document.querySelector('.cmb-foot'), r = f.getBoundingClientRect(), c = f.firstChild.getBoundingClientRect();
+			const fits = !document.querySelector('.cmb-header') && f.children.length === 1 && r.bottom > innerHeight - 30 && r.bottom <= innerHeight && c.height < 60 && c.left > 0 && c.right < innerWidth && Math.abs(c.left + c.right - innerWidth) < 4;
+			return fits ? f.textContent.slice(0, 9) : 'bad layout';
+		});
+		const line = { message: 'Proceeds ', payment: 'We accept' };
+		ok(await foot() === line[state.footer], t + 'no header; one centered footer line');
+		await live(() => { state.footer = state.footer === 'message' ? 'payment' : 'message'; });
+		ok(await foot() === line[state.footer], t + 'footers can be swapped');
 		const total = state.sections.reduce((n, s) => n + s.items.length, 0);
 
 		ok(await tiles() === total, t + 'every item has a picture');

@@ -430,6 +430,7 @@ function cmb_sanitize_settings( $input ) {
 	$out['skip_patterns']      = isset( $input['skip_patterns'] ) ? sanitize_textarea_field( $input['skip_patterns'] ) : '';
 	$out['auto_sync']          = empty( $input['auto_sync'] ) ? 0 : 1;
 	$out['sales_for_editors']  = empty( $input['sales_for_editors'] ) ? 0 : 1;
+	$out['footer_message']     = isset( $input['footer_message'] ) ? sanitize_text_field( $input['footer_message'] ) : $old['footer_message'];
 	$out['payment_label']      = isset( $input['payment_label'] ) ? sanitize_text_field( $input['payment_label'] ) : $old['payment_label'];
 	$out['payment_types']      = isset( $input['payment_types'] ) ? sanitize_textarea_field( $input['payment_types'] ) : $old['payment_types'];
 	$out['brand_logo_id']      = isset( $input['brand_logo_id'] ) ? absint( $input['brand_logo_id'] ) : $old['brand_logo_id'];
@@ -659,6 +660,13 @@ function cmb_render_settings_page() {
 					<td><input type="text" class="cmb-color" id="<?php echo esc_attr( $key ); ?>" name="cmb_settings[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $settings[ $key ] ); ?>" /></td>
 				</tr>
 				<?php endforeach; ?>
+				<tr>
+					<th><label for="cmb_footer_message"><?php esc_html_e( 'Footer message', 'concession-menu-board' ); ?></label></th>
+					<td>
+						<input type="text" id="cmb_footer_message" name="cmb_settings[footer_message]" value="<?php echo esc_attr( $settings['footer_message'] ); ?>" class="regular-text" />
+						<p class="description"><?php esc_html_e( 'Shown at the bottom of a menu screen with pictures (choose which one under Screens). Leave empty for none.', 'concession-menu-board' ); ?></p>
+					</td>
+				</tr>
 				<tr>
 					<th><label for="cmb_payment_types"><?php esc_html_e( 'Payment types', 'concession-menu-board' ); ?></label></th>
 					<td>

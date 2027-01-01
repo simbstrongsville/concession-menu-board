@@ -65,7 +65,7 @@ function cmb_render_screen_box( $post ) {
 		<tr class="cmb-for-menu">
 			<th><label for="cmb_headline"><?php esc_html_e( 'Headline', 'concession-menu-board' ); ?></label></th>
 			<td><input type="text" class="regular-text" id="cmb_headline" name="cmb_headline" value="<?php echo esc_attr( $c['headline'] ); ?>" placeholder="<?php esc_attr_e( 'e.g. Concessions', 'concession-menu-board' ); ?>" />
-			<p class="description"><?php esc_html_e( 'Shown next to the logo. Leave blank for none.', 'concession-menu-board' ); ?></p></td>
+			<p class="description"><?php esc_html_e( 'Shown next to the logo. Leave blank for none. Not used on screens with pictures, which have a footer instead.', 'concession-menu-board' ); ?></p></td>
 		</tr>
 		<tr class="cmb-for-menu">
 			<th><?php esc_html_e( 'Pictures', 'concession-menu-board' ); ?></th>
@@ -74,6 +74,15 @@ function cmb_render_screen_box( $post ) {
 					<label><input type="radio" name="cmb_menu_photos" value="<?php echo esc_attr( $key ); ?>" <?php checked( $c['menu_photos'], $key ); ?> /> <?php echo esc_html( $label ); ?></label><br />
 				<?php endforeach; ?>
 				<p class="description"><?php esc_html_e( 'Uses the item photos. Sold-out items and items with no photo are left out of the pictures.', 'concession-menu-board' ); ?></p>
+			</td>
+		</tr>
+		<tr class="cmb-for-menu">
+			<th><?php esc_html_e( 'Footer', 'concession-menu-board' ); ?></th>
+			<td>
+				<?php foreach ( cmb_screen_footers() as $key => $label ) : ?>
+					<label><input type="radio" name="cmb_footer" value="<?php echo esc_attr( $key ); ?>" <?php checked( $c['footer'], $key ); ?> /> <?php echo esc_html( $label ); ?></label><br />
+				<?php endforeach; ?>
+				<p class="description"><?php esc_html_e( 'Only for screens with pictures.', 'concession-menu-board' ); ?></p>
 			</td>
 		</tr>
 		<tr>
@@ -171,6 +180,7 @@ add_action(
 		update_post_meta( $post_id, '_cmb_section_ids', isset( $_POST['cmb_section_ids'] ) ? array_map( 'absint', (array) $_POST['cmb_section_ids'] ) : array() );
 		update_post_meta( $post_id, '_cmb_sold_out_mode', isset( $_POST['cmb_sold_out_mode'] ) && 'hide' === $_POST['cmb_sold_out_mode'] ? 'hide' : 'mark' );
 		update_post_meta( $post_id, '_cmb_menu_photos', cmb_menu_photos( isset( $_POST['cmb_menu_photos'] ) ? sanitize_key( wp_unslash( $_POST['cmb_menu_photos'] ) ) : '' ) );
+		update_post_meta( $post_id, '_cmb_footer', cmb_screen_footer( isset( $_POST['cmb_footer'] ) ? sanitize_key( wp_unslash( $_POST['cmb_footer'] ) ) : '' ) );
 		$media = isset( $_POST['cmb_media_ids'] ) ? array_filter( array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_POST['cmb_media_ids'] ) ) ) ) ) : array();
 		update_post_meta( $post_id, '_cmb_media_ids', array_values( $media ) );
 		update_post_meta( $post_id, '_cmb_item_photos', empty( $_POST['cmb_item_photos'] ) ? 0 : 1 );
