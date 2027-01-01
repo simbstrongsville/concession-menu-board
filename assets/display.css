@@ -238,19 +238,6 @@ html, body {
 	background: #fff;
 }
 .cmb-belt-tile .cmb-tile-photo { padding: 1.1vmin; }
-.cmb-belt-caption {
-	flex: 0 0 auto;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 1vmin;
-	height: 5.2vmin;
-	padding: 0 1.5vmin;
-	background: var(--cmb-panel);
-	white-space: nowrap;
-}
-.cmb-belt-name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 2.4vmin; font-weight: 700; }
-.cmb-belt-price { flex: 0 0 auto; font-size: 3vmin; font-weight: 900; font-variant-numeric: tabular-nums; }
 
 /* Picture wall beside the list (below it on a vertical TV). */
 .cmb-wall-body { flex: 1 1 0; min-height: 0; display: flex; gap: 2vmin; }

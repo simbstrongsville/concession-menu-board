@@ -182,7 +182,7 @@ routes. Every page has a `?cmb_…=` fallback for sites without pretty links.
 - Screen meta `_cmb_menu_photos`: '' (default) | `belt` | `wall`, "Pictures" in
   the screen editor. Bob picked the belt from three mockups. Meant for
   Food + Drinks on one TV (belt) and Candy on the other (wall).
-- Belt: white tiles with a green name/price strip; sections are mixed so food
+- Belt: white tiles with only the picture, no name or price (0.13.1, Bob's request); sections are mixed so food
   and drinks alternate. One CSS transform on a repeated strip; it picks up at
   the same spot after a re-render. `TILE` in display.js must match
   `.cmb-belt-tile` in display.css. Horizontal TVs give a long section extra

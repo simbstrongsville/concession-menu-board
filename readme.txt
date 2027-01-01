@@ -227,3 +227,7 @@ A menu screen can now show pictures of its items next to the list. Go to Menu Bo
 * Picture wall: the list with a picture of every item beside it. The pictures take turns stepping forward while their line on the list lights up. Good for candy.
 
 Tick the sections you want on each screen, for example Food and Drinks on one and Candy on the other. Sold-out items drop out of the pictures and come back when you mark them available. Items with no photo are only on the list. It works on horizontal and vertical TVs and without internet.
+
+== Conveyor belt shows only pictures (0.13.1) ==
+
+The conveyor belt no longer shows names and prices under the pictures. They are on the list above it.

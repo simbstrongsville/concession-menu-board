@@ -156,7 +156,7 @@ function cmb_transitions() {
 function cmb_menu_photo_layouts() {
 	return array(
 		''     => __( 'No pictures', 'concession-menu-board' ),
-		'belt' => __( 'Conveyor belt: pictures with names and prices glide along the bottom', 'concession-menu-board' ),
+		'belt' => __( 'Conveyor belt: pictures glide along the bottom (good for food and drinks)', 'concession-menu-board' ),
 		'wall' => __( 'Picture wall: the list with a picture of every item beside it (good for candy)', 'concession-menu-board' ),
 	);
 }

@@ -266,7 +266,6 @@
 		root.innerHTML = '';
 		root.appendChild(wrap);
 		fit(slots);
-		if (layout === 'belt') fitNames(wrap);
 		if (layout === 'wall') startWall(wrap, pics);
 	}
 
@@ -317,10 +316,6 @@
 			pics.forEach(function (item) {
 				var tile = el('div', 'cmb-belt-tile');
 				tile.appendChild(picture(item));
-				var cap = el('div', 'cmb-belt-caption');
-				cap.appendChild(el('span', 'cmb-belt-name', item.name));
-				cap.appendChild(el('span', 'cmb-belt-price', item.price_display));
-				tile.appendChild(cap);
 				track.appendChild(tile);
 			});
 		}
@@ -331,16 +326,6 @@
 		track.style.animationDelay = '-' + (Date.now() / 1000 % secs).toFixed(2) + 's';
 		belt.appendChild(track);
 		return belt;
-	}
-
-	/* Shrink names that are too long for their tile. */
-	function fitNames(wrap) {
-		var names = wrap.querySelectorAll('.cmb-belt-name');
-		for (var i = 0; i < names.length; i++) {
-			names[i].style.fontSize = '';
-			var ratio = names[i].clientWidth / names[i].scrollWidth;
-			if (ratio < 1) names[i].style.fontSize = Math.max(1.5, 2.4 * ratio * 0.98) + 'vmin';
-		}
 	}
 
 	/* Picture wall: every picture at once, in the rows that make them biggest.

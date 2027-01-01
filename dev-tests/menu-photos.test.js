@@ -76,6 +76,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
 			const x = () => p.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.cmb-belt-track')).transform).m41);
 			const a = await x(); await p.waitForTimeout(400);
 			ok(await x() !== a, t + 'the belt moves');
+			ok(await p.evaluate(() => document.querySelector('.cmb-belt').textContent === ''), t + 'only pictures, no names or prices');
 			ok(await p.evaluate(() => {
 				const tr = document.querySelector('.cmb-belt-track');
 				const set = parseFloat(tr.style.getPropertyValue('--cmb-belt-set')) * Math.min(innerWidth, innerHeight) / 100;
