@@ -67,6 +67,15 @@ function cmb_render_screen_box( $post ) {
 			<td><input type="text" class="regular-text" id="cmb_headline" name="cmb_headline" value="<?php echo esc_attr( $c['headline'] ); ?>" placeholder="<?php esc_attr_e( 'e.g. Concessions', 'concession-menu-board' ); ?>" />
 			<p class="description"><?php esc_html_e( 'Shown next to the logo. Leave blank for none.', 'concession-menu-board' ); ?></p></td>
 		</tr>
+		<tr class="cmb-for-menu">
+			<th><?php esc_html_e( 'Pictures', 'concession-menu-board' ); ?></th>
+			<td>
+				<?php foreach ( cmb_menu_photo_layouts() as $key => $label ) : ?>
+					<label><input type="radio" name="cmb_menu_photos" value="<?php echo esc_attr( $key ); ?>" <?php checked( $c['menu_photos'], $key ); ?> /> <?php echo esc_html( $label ); ?></label><br />
+				<?php endforeach; ?>
+				<p class="description"><?php esc_html_e( 'Uses the item photos. Sold-out items and items with no photo are left out of the pictures.', 'concession-menu-board' ); ?></p>
+			</td>
+		</tr>
 		<tr>
 			<th><?php esc_html_e( 'Sections', 'concession-menu-board' ); ?></th>
 			<td>
@@ -161,6 +170,7 @@ add_action(
 		update_post_meta( $post_id, '_cmb_headline', isset( $_POST['cmb_headline'] ) ? sanitize_text_field( wp_unslash( $_POST['cmb_headline'] ) ) : '' );
 		update_post_meta( $post_id, '_cmb_section_ids', isset( $_POST['cmb_section_ids'] ) ? array_map( 'absint', (array) $_POST['cmb_section_ids'] ) : array() );
 		update_post_meta( $post_id, '_cmb_sold_out_mode', isset( $_POST['cmb_sold_out_mode'] ) && 'hide' === $_POST['cmb_sold_out_mode'] ? 'hide' : 'mark' );
+		update_post_meta( $post_id, '_cmb_menu_photos', cmb_menu_photos( isset( $_POST['cmb_menu_photos'] ) ? sanitize_key( wp_unslash( $_POST['cmb_menu_photos'] ) ) : '' ) );
 		$media = isset( $_POST['cmb_media_ids'] ) ? array_filter( array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_POST['cmb_media_ids'] ) ) ) ) ) : array();
 		update_post_meta( $post_id, '_cmb_media_ids', array_values( $media ) );
 		update_post_meta( $post_id, '_cmb_item_photos', empty( $_POST['cmb_item_photos'] ) ? 0 : 1 );

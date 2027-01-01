@@ -10,6 +10,7 @@ plugin zip (`bin/build-zip.sh` only packs the PHP, `readme.txt`, `assets/` and
 node dev-tests/sw.test.js assets/sw.js                      # offline service worker: slow site, site down, saved copy, online
 php  dev-tests/sales-timeline-tally.php includes/sales.php  # cmb_sales_tally() 5-minute slots, refunds
 node dev-tests/sales-timeline.test.js                       # sales page UI with a stubbed fetch (needs Playwright)
+node dev-tests/menu-photos.test.js                          # conveyor belt and picture wall: sold out, missing photos, closed sign (needs Playwright)
 node dev-tests/blackout.test.js                             # phone Closed button -> red closed sign / logo on the TVs and back (needs Playwright)
 ```
 

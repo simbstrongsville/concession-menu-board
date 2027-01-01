@@ -142,6 +142,7 @@
 	// With neither, a red text sign. Turning it off re-renders from scratch.
 	function renderClosed() {
 		stopSlides();
+		stopWall();
 		var pic = state.screen.type === 'media' ? state.brand.logo : state.brand.closed_image;
 		var portrait = window.innerHeight > window.innerWidth;
 		var key = JSON.stringify(['closed', pic, portrait]);
@@ -203,18 +204,26 @@
 	function renderMenu() {
 		stopSlides();
 		var portrait = window.innerHeight > window.innerWidth;
-		var key = JSON.stringify([state.sections, state.screen.headline, state.brand, portrait]);
+		var key = JSON.stringify([state.sections, state.screen.headline, state.screen.menu_photos, state.brand, portrait]);
 		if (key === renderedKey) return;
 		renderedKey = key;
+		stopWall();
 
-		var wrap = el('div', 'cmb-menu');
+		var pics = menuPictures();
+		var layout = pics.length ? state.screen.menu_photos : '';
+		if (layout) prefetchMedia(pics.map(function (i) { return i.image_tile; }));
+
+		var wrap = el('div', 'cmb-menu' + (layout ? ' has-' + layout : ''));
+		// Everything but the payment bar; the picture wall sits beside (or, on
+		// a vertical TV, below) the logo and list.
+		var main = layout === 'wall' ? el('div', 'cmb-list-side') : wrap;
 		var head = buildHeader();
-		if (head) wrap.appendChild(head);
+		if (head) main.appendChild(head);
 
 		// Three equal panels: columns on a landscape TV, rows on a portrait one.
 		// With more than three sections, neighbours share a panel.
 		var slots = el('div', 'cmb-slots ' + (portrait ? 'is-portrait' : 'is-landscape'));
-		var groups = groupSections(state.sections, 3);
+		var groups = layout === 'wall' && !portrait ? [state.sections] : groupSections(state.sections, 3);
 		slots.style.setProperty('--cmb-slot-count', Math.max(1, groups.length));
 		groups.forEach(function (group) {
 			var slot = el('div', 'cmb-slot');
@@ -225,6 +234,7 @@
 				var list = el('ul', 'cmb-items');
 				section.items.forEach(function (item) {
 					var li = el('li', 'cmb-item' + (item.sold_out ? ' is-sold-out' : ''));
+					li.setAttribute('data-id', item.id);
 					var line = el('div', 'cmb-item-line');
 					line.appendChild(el('span', 'cmb-item-name', item.name));
 					line.appendChild(el('span', 'cmb-item-dots'));
@@ -242,13 +252,163 @@
 		if (!state.sections.length) {
 			slots.appendChild(el('p', 'cmb-empty', 'Menu coming soon'));
 		}
-		wrap.appendChild(slots);
+		main.appendChild(slots);
+		if (layout === 'belt') wrap.appendChild(buildBelt(pics));
+		if (layout === 'wall') {
+			var body = el('div', 'cmb-wall-body ' + (portrait ? 'is-portrait' : 'is-landscape'));
+			body.appendChild(main);
+			body.appendChild(el('div', 'cmb-wall'));
+			wrap.appendChild(body);
+		}
 		var foot = buildPaymentBar();
 		if (foot) wrap.appendChild(foot);
 
 		root.innerHTML = '';
 		root.appendChild(wrap);
 		fit(slots);
+		if (layout === 'belt') fitNames(wrap);
+		if (layout === 'wall') startWall(wrap, pics);
+	}
+
+	/* ---------------- pictures on the menu screen ---------------- */
+
+	/* Items to picture: on this screen, not sold out, with a photo. The
+	   sections are mixed evenly, so food and drinks take turns on the belt. */
+	function menuPictures() {
+		var out = [];
+		if (!state.screen.menu_photos) return out;
+		state.sections.forEach(function (section, s) {
+			var have = section.items.filter(function (i) { return !i.sold_out && i.image_tile; });
+			have.forEach(function (item, i) {
+				out.push({ item: item, at: (i + 0.5) / have.length, s: s, i: i });
+			});
+		});
+		var wall = state.screen.menu_photos === 'wall';
+		out.sort(function (a, b) { return (wall ? 0 : a.at - b.at) || a.s - b.s || a.i - b.i; });
+		return out.map(function (o) { return o.item; });
+	}
+
+	function picture(item) {
+		var box = el('div', 'cmb-tile-photo');
+		var img = el('img');
+		img.alt = '';
+		img.decoding = 'async';
+		// A photo that can't load shows the name instead of a broken picture.
+		img.onerror = function () {
+			box.innerHTML = '';
+			box.appendChild(el('span', 'cmb-tile-nophoto', item.name));
+		};
+		img.src = item.image_tile;
+		box.appendChild(img);
+		return box;
+	}
+
+	/* Conveyor belt: one long strip that slides left forever. It holds enough
+	   copies of the pictures to look endless and jumps back by exactly one set,
+	   which can't be seen. Only "transform" moves, so the Pi stays smooth. */
+	var TILE = 32;       // One picture and its gap, in vmin (see .cmb-belt-tile).
+	var BELT_SPEED = 8;  // vmin per second: about 4 seconds per picture.
+	function buildBelt(pics) {
+		var belt = el('div', 'cmb-belt');
+		var track = el('div', 'cmb-belt-track');
+		var set = pics.length * TILE;
+		var copies = Math.ceil(200 / set) + 1;
+		for (var c = 0; c < copies; c++) {
+			pics.forEach(function (item) {
+				var tile = el('div', 'cmb-belt-tile');
+				tile.appendChild(picture(item));
+				var cap = el('div', 'cmb-belt-caption');
+				cap.appendChild(el('span', 'cmb-belt-name', item.name));
+				cap.appendChild(el('span', 'cmb-belt-price', item.price_display));
+				tile.appendChild(cap);
+				track.appendChild(tile);
+			});
+		}
+		var secs = set / BELT_SPEED;
+		track.style.setProperty('--cmb-belt-set', '-' + set + 'vmin');
+		track.style.animationDuration = secs + 's';
+		// Carry on from the same spot when a price changes, not from the start.
+		track.style.animationDelay = '-' + (Date.now() / 1000 % secs).toFixed(2) + 's';
+		belt.appendChild(track);
+		return belt;
+	}
+
+	/* Shrink names that are too long for their tile. */
+	function fitNames(wrap) {
+		var names = wrap.querySelectorAll('.cmb-belt-name');
+		for (var i = 0; i < names.length; i++) {
+			names[i].style.fontSize = '';
+			var ratio = names[i].clientWidth / names[i].scrollWidth;
+			if (ratio < 1) names[i].style.fontSize = Math.max(1.5, 2.4 * ratio * 0.98) + 'vmin';
+		}
+	}
+
+	/* Picture wall: every picture at once, in the rows that make them biggest.
+	   They take turns stepping forward while their line on the list lights up. */
+	var wallTimer = null;
+	function stopWall() {
+		clearInterval(wallTimer);
+		wallTimer = null;
+	}
+
+	function startWall(wrap, pics) {
+		var wall = wrap.querySelector('.cmb-wall');
+		var n = pics.length, best = 0, rows = 1;
+		for (var r = 1; r <= n; r++) {
+			var side = Math.min(wall.clientWidth / Math.ceil(n / r), wall.clientHeight / r);
+			if (side > best) { best = side; rows = r; }
+		}
+		var tiles = [], k = 0;
+		for (var y = 0; y < rows; y++) {
+			var row = el('div', 'cmb-wall-row');
+			var count = Math.ceil((n - k) / (rows - y));
+			for (var x = 0; x < count; x++, k++) {
+				var tile = el('div', 'cmb-wall-tile');
+				tile.appendChild(picture(pics[k]));
+				row.appendChild(tile);
+				tiles.push(tile);
+			}
+			wall.appendChild(row);
+		}
+		var on = -1;
+		function next() {
+			on = (on + 1) % n;
+			tiles.forEach(function (t, i) { t.classList.toggle('is-lit', i === on); });
+			var lines = wrap.querySelectorAll('.cmb-item');
+			for (var i = 0; i < lines.length; i++) {
+				lines[i].classList.toggle('is-lit', lines[i].getAttribute('data-id') === String(pics[on].id));
+			}
+		}
+		next();
+		wallTimer = setInterval(next, 3000);
+	}
+
+	/* With the belt there is less height, so on a horizontal TV a long section
+	   may get more columns than a short one. Lists the splits worth trying. */
+	function columnSplits(slots) {
+		var lists = slots.querySelectorAll('.cmb-items');
+		var out = [null];
+		if (!lists.length || lists.length !== slots.children.length || !slots.parentNode.classList.contains('has-belt')) return out;
+		var cols = [], total = lists.length;
+		for (var i = 0; i < lists.length; i++) cols.push(1);
+		while (total < 5) {
+			var most = 0;
+			for (var j = 1; j < cols.length; j++) {
+				if (lists[j].children.length / cols[j] > lists[most].children.length / cols[most]) most = j;
+			}
+			cols[most]++;
+			total++;
+			out.push(cols.slice());
+		}
+		return out;
+	}
+
+	function applySplit(slots, cols) {
+		var lists = slots.querySelectorAll('.cmb-items');
+		slots.style.gridTemplateColumns = cols ? cols.map(function (c) { return 'minmax(0, ' + c + 'fr)'; }).join(' ') : '';
+		for (var i = 0; i < lists.length; i++) {
+			lists[i].style.columns = cols && cols[i] > 1 ? cols[i] + ' auto' : '';
+		}
 	}
 
 	/* Split sections, in order, into at most n groups with the most even item counts. */
@@ -302,11 +462,13 @@
 		var widths = portrait ? [11, 13, 15, 18, 24, 999] : [999];
 		// In a portrait row shared by two sections, try them side by side and stacked.
 		var stacks = portrait ? [false, true] : [false];
-		var best = { size: 0, width: 999, stack: false };
+		var splits = portrait ? [null] : columnSplits(slots);
+		var best = { size: 0, width: 999, stack: false, split: null };
 
 		stacks.forEach(function (stack) {
 			slots.classList.toggle('is-stacked', stack);
-			widths.forEach(function (cw) {
+			widths.forEach(function (cw) { splits.forEach(function (split) {
+				applySplit(slots, split);
 				slots.style.setProperty('--cmb-col-width', cw + 'rem');
 				var lo = 4, hi = 400;
 				while (hi - lo > 0.5) {
@@ -314,10 +476,11 @@
 					html.style.fontSize = mid + 'px';
 					if (overflows(slots)) hi = mid; else lo = mid;
 				}
-				if (lo > best.size + 0.5) best = { size: lo, width: cw, stack: stack };
-			});
+				if (lo > best.size + 0.5) best = { size: lo, width: cw, stack: stack, split: split };
+			}); });
 		});
 		slots.classList.toggle('is-stacked', best.stack);
+		applySplit(slots, best.split);
 		slots.style.setProperty('--cmb-col-width', best.width + 'rem');
 		html.style.fontSize = Math.floor(best.size * 10) / 10 + 'px';
 		slots.classList.remove('is-fitting');
@@ -362,9 +525,10 @@
 	function renderMedia() {
 		var slides = state.slides || [];
 		var key = JSON.stringify([slides, state.screen.slide_seconds, state.brand]);
-		prefetchMedia(slides);
+		prefetchMedia(slides.map(slideUrl));
 		if (key === renderedKey) return;
 		renderedKey = key;
+		stopWall();
 		document.documentElement.style.fontSize = (Math.min(window.innerWidth, window.innerHeight) / 40) + 'px';
 
 		if (!root.querySelector('.cmb-stage')) {
@@ -534,10 +698,10 @@
 		}).catch(function () {});
 	}
 
-	function prefetchMedia(slides) {
+	function prefetchMedia(urls) {
 		if (!hasCaches) return;
 		var wanted = {};
-		slides.forEach(function (s) { wanted[slideUrl(s)] = true; });
+		urls.forEach(function (u) { wanted[u] = true; });
 		// Keep the closed picture and logo too (menu TVs on the same Pi save them).
 		[state.brand.closed_image, state.brand.logo].forEach(function (u) { if (u) wanted[u] = true; });
 		caches.open(MEDIA_CACHE).then(function (c) {
@@ -551,10 +715,30 @@
 						.catch(function () {});
 				});
 			});
+			// Two TVs on one Pi share these saved files: keep the other's too.
+			var keep = otherScreensMedia();
 			c.keys().then(function (keys) {
-				keys.forEach(function (req) { if (!wanted[req.url]) c.delete(req); });
+				keys.forEach(function (req) { if (!wanted[req.url] && !keep[req.url]) c.delete(req); });
 			});
 		});
+	}
+
+	/* Photos used by other screens whose data is saved in this browser. */
+	function otherScreensMedia() {
+		var keep = {};
+		try {
+			for (var i = 0; i < localStorage.length; i++) {
+				var name = localStorage.key(i);
+				if (name.indexOf('cmb-screen-') !== 0 || name === STORE_KEY) continue;
+				var p = JSON.parse(localStorage.getItem(name)) || {};
+				(p.slides || []).forEach(function (s) { keep[s.url] = keep[s.url_portrait] = true; });
+				if (!p.screen || !p.screen.menu_photos) continue;
+				(p.sections || []).forEach(function (sec) {
+					sec.items.forEach(function (item) { keep[item.image_tile] = true; });
+				});
+			}
+		} catch (e) { /* nothing readable: nothing to keep */ }
+		return keep;
 	}
 
 	/* ---------------- start ---------------- */

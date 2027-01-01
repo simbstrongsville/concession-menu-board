@@ -169,6 +169,7 @@ function cmb_build_menu() {
 			'sold_out'      => $item['sold_out'],
 			'image'         => $item['image'],
 			'image_portrait' => $item['image_portrait'],
+			'image_tile'    => $item['image_tile'],
 		);
 		if ( $item['category_id'] ) {
 			$by_cat[ $item['category_id'] ][] = $public;

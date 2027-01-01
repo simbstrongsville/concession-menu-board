@@ -200,6 +200,93 @@ html, body {
 	opacity: 0.6;
 }
 
+/* ---------- pictures on a menu screen ---------- */
+
+.cmb-tile-photo {
+	flex: 1 1 0;
+	min-height: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.cmb-tile-photo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.cmb-tile-nophoto { color: #222; font-size: 3vmin; font-weight: 800; text-align: center; }
+
+/* Conveyor belt along the bottom. One tile + gap = 32vmin (TILE in display.js). */
+.cmb-menu.has-belt .cmb-logo { height: 13vmin; }
+.cmb-belt {
+	flex: 0 0 auto;
+	height: 25vmin;
+	margin: 0 -1.4vmin;
+	overflow: hidden;
+}
+.cmb-belt-track {
+	display: flex;
+	width: max-content;
+	height: 100%;
+	will-change: transform;
+	animation: cmb-belt 60s linear infinite;
+}
+@keyframes cmb-belt { to { transform: translateX(var(--cmb-belt-set)); } }
+.cmb-belt-tile {
+	flex: 0 0 30.6vmin;
+	margin-right: 1.4vmin;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border-radius: 1.6vmin;
+	background: #fff;
+}
+.cmb-belt-tile .cmb-tile-photo { padding: 1.1vmin; }
+.cmb-belt-caption {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1vmin;
+	height: 5.2vmin;
+	padding: 0 1.5vmin;
+	background: var(--cmb-panel);
+	white-space: nowrap;
+}
+.cmb-belt-name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 2.4vmin; font-weight: 700; }
+.cmb-belt-price { flex: 0 0 auto; font-size: 3vmin; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+/* Picture wall beside the list (below it on a vertical TV). */
+.cmb-wall-body { flex: 1 1 0; min-height: 0; display: flex; gap: 2vmin; }
+.cmb-wall-body.is-portrait { flex-direction: column; gap: 1vmin; }
+.cmb-list-side { display: flex; flex-direction: column; gap: 1vmin; min-width: 0; min-height: 0; }
+.is-landscape > .cmb-list-side { flex: 0 0 33vw; }
+.is-portrait > .cmb-list-side { flex: 1 1 0; }
+.cmb-list-side .cmb-header { flex-wrap: wrap; }
+.cmb-list-side .cmb-headline { font-size: 5vmin; }
+.cmb-wall {
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 1.3vmin;
+	padding: 1.2vmin;
+}
+.cmb-wall-row { flex: 1 1 0; min-height: 0; display: flex; gap: 1.3vmin; }
+.cmb-wall-tile {
+	position: relative;
+	flex: 1 1 0;
+	min-width: 0;
+	display: flex;
+	padding: 1.3vmin;
+	border-radius: 1.6vmin;
+	background: #fff;
+	transition: transform 0.5s ease;
+}
+.cmb-wall-tile .cmb-tile-photo { min-width: 0; }
+.cmb-wall-tile.is-lit { transform: scale(1.06); z-index: 2; }
+.cmb-item { transition: background-color 0.3s ease; }
+.cmb-item.is-lit,
+.cmb-item.is-lit:nth-child(even) { background: var(--cmb-text); color: var(--cmb-bg); }
+.cmb-item.is-lit .cmb-item-price { color: inherit; }
+
 /* ---------- payment types bar ---------- */
 
 .cmb-payments {

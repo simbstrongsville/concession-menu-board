@@ -126,6 +126,9 @@ function cmb_get_item( $post ) {
 
 	$square_price = get_post_meta( $id, '_cmb_square_price_cents', true );
 
+	$tile         = $image_id ? $image_id : $portrait_id;
+	$tile         = $tile ? wp_get_attachment_image_url( $tile, 'large' ) : $square_image;
+
 	return array(
 		'id'                 => $id,
 		'name'               => html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' ),
@@ -137,6 +140,7 @@ function cmb_get_item( $post ) {
 		'category_id'        => $term ? (int) $term->term_id : null,
 		'image'              => $image ? $image : null,
 		'image_portrait'     => $image_p ? $image_p : null,
+		'image_tile'         => $tile ? $tile : null, // Smaller copy, for the picture belt and wall.
 		'image_id'           => $image_id,
 		'image_thumb'        => $thumb ? $thumb : null,
 		'image_portrait_id'  => $portrait_id,

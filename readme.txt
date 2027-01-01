@@ -217,3 +217,13 @@ https://github.com/simbstrongsville/concession-menu-board/releases
   land on the menu board after logging in.
 - All four pages need a login. The sales tally's no-login link is gone; an old
   link now asks for a login. The TVs still show the menu without one.
+
+== Item pictures on the menu screens (0.13.0) ==
+
+A menu screen can now show pictures of its items next to the list. Go to Menu Board > Screens, open a screen and choose under "Pictures":
+
+* No pictures: the list only, as before. Every screen starts this way.
+* Conveyor belt: pictures with names and prices glide along the bottom of the screen. Good for food and drinks.
+* Picture wall: the list with a picture of every item beside it. The pictures take turns stepping forward while their line on the list lights up. Good for candy.
+
+Tick the sections you want on each screen, for example Food and Drinks on one and Candy on the other. Sold-out items drop out of the pictures and come back when you mark them available. Items with no photo are only on the list. It works on horizontal and vertical TVs and without internet.

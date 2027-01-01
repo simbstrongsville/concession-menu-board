@@ -13,6 +13,7 @@
  *   headline         string   Title at the top of a menu screen (blank = none).
  *   section_ids      int[]    Sections to show (empty = all), in board order.
  *   sold_out_mode    'mark' | 'hide'
+ *   menu_photos      '' | 'belt' | 'wall'  Item pictures on a menu screen.
  *   media_ids        int[]    Photos/videos for a media screen, in order.
  *   item_photos      bool     Also show item photos with name and price.
  *   slide_seconds    int      How long each photo stays up.
@@ -124,6 +125,7 @@ function cmb_get_screen_config( $screen ) {
 		'headline'      => (string) get_post_meta( $id, '_cmb_headline', true ),
 		'section_ids'   => array_values( array_filter( array_map( 'intval', (array) get_post_meta( $id, '_cmb_section_ids', true ) ) ) ),
 		'sold_out_mode' => 'hide' === get_post_meta( $id, '_cmb_sold_out_mode', true ) ? 'hide' : 'mark',
+		'menu_photos'   => cmb_menu_photos( get_post_meta( $id, '_cmb_menu_photos', true ) ),
 		'media_ids'     => array_values( array_filter( array_map( 'intval', (array) get_post_meta( $id, '_cmb_media_ids', true ) ) ) ),
 		'item_photos'   => (bool) get_post_meta( $id, '_cmb_item_photos', true ),
 		'slide_seconds' => $secs > 0 ? $secs : 8,
@@ -146,6 +148,21 @@ function cmb_transitions() {
 		'zoom'   => __( 'Zoom', 'concession-menu-board' ),
 		'wipe'   => __( 'Wipe', 'concession-menu-board' ),
 	);
+}
+
+/**
+ * Ways a menu screen can show item pictures next to its lists.
+ */
+function cmb_menu_photo_layouts() {
+	return array(
+		''     => __( 'No pictures', 'concession-menu-board' ),
+		'belt' => __( 'Conveyor belt: pictures with names and prices glide along the bottom', 'concession-menu-board' ),
+		'wall' => __( 'Picture wall: the list with a picture of every item beside it (good for candy)', 'concession-menu-board' ),
+	);
+}
+
+function cmb_menu_photos( $value ) {
+	return array_key_exists( (string) $value, cmb_menu_photo_layouts() ) ? (string) $value : '';
 }
 
 function cmb_screen_transition( $value ) {

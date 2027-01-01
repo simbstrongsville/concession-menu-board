@@ -120,7 +120,7 @@ routes. Every page has a `?cmb_…=` fallback for sites without pretty links.
   order) and `cmb_square_category_id` (one or more; merging adds the source's
   ids to the target so future syncs land there).
 - `cmb_screen` (private CPT): one per TV. Meta `_cmb_screen_type`
-  (menu|media), `headline`, `section_ids`, `sold_out_mode` (mark|hide),
+  (menu|media), `headline`, `section_ids`, `sold_out_mode` (mark|hide), `menu_photos`,
   `media_ids`, `item_photos`, `slide_seconds`, `photo_captions`,
   `photo_prices`, `photo_zoom`, `transition`. Booleans default **on** unless
   stored as '0'.
@@ -176,6 +176,23 @@ routes. Every page has a `?cmb_…=` fallback for sites without pretty links.
   accept" payment bar as plain text with • separators.
 - Colors and logo come from Settings (`brand_*`); defaults are the stand's
   green (`#10261a` / `#2a5335`) and white.
+
+## Pictures on a menu screen (0.13.0, Bob's request)
+
+- Screen meta `_cmb_menu_photos`: '' (default) | `belt` | `wall`, "Pictures" in
+  the screen editor. Bob picked the belt from three mockups. Meant for
+  Food + Drinks on one TV (belt) and Candy on the other (wall).
+- Belt: white tiles with a green name/price strip; sections are mixed so food
+  and drinks alternate. One CSS transform on a repeated strip; it picks up at
+  the same spot after a re-render. `TILE` in display.js must match
+  `.cmb-belt-tile` in display.css. Horizontal TVs give a long section extra
+  columns (`columnSplits()`), only with the belt.
+- Wall: all pictures at once, in the row count that makes them biggest; every
+  3 s one steps forward and its list line lights up. Below the list on vertical TVs.
+- Sold-out items and items with no photo are never pictured. With nothing to
+  picture the plain menu shows. Photos use `image_tile` (1024 px at most for uploads).
+- `prefetchMedia()` keeps the photos of other screens saved in the same
+  browser, since two TVs share one Pi.
 
 ## Photo screens
 
