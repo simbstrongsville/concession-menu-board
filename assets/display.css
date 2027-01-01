@@ -295,7 +295,7 @@ html, body {
 	margin-right: 1.4vmin;
 }
 
-/* Footer of a screen with pictures: one centered line (size: fitFooter()). */
+/* Footer of a screen with pictures (text size: fitFooter()). */
 .cmb-foot {
 	flex: 0 0 auto;
 	display: flex;
@@ -308,6 +308,11 @@ html, body {
 .cmb-foot > * { flex: 0 0 auto; }
 .cmb-foot .cmb-payments { flex-wrap: nowrap; gap: 0 0.5em; font-size: inherit; line-height: inherit; }
 .cmb-foot .cmb-payment + .cmb-payment::before { margin-right: 0.5em; }
+/* The message: twice the height of the "We accept" line, a logo at each end. */
+.cmb-foot.is-message { align-items: center; gap: 1.5vmin; height: 9.5vmin; }
+.cmb-foot .cmb-foot-message { flex: 1 1 0; min-width: 0; text-align: center; }
+.cmb-foot.is-portrait .cmb-foot-message { white-space: normal; text-wrap: balance; }
+.cmb-foot-logo { height: 100%; max-width: 20vmin; object-fit: contain; }
 
 /* ---------- media ---------- */
 

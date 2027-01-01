@@ -239,3 +239,7 @@ Screens with the conveyor belt or picture wall no longer have a logo and headlin
 == Picture wall stands still (0.13.3) ==
 
 The names and pictures on the picture wall no longer light up one after the other.
+
+== New footer message (0.13.4) ==
+
+The footer on the conveyor belt screen is twice as tall, has the logo at both ends and reads "Sales benefit the Strongsville Instrumental Music Boosters • Thank you!". Change the wording under Menu Board > Settings, "Footer message".

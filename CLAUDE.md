@@ -190,9 +190,10 @@ routes. Every page has a `?cmb_…=` fallback for sites without pretty links.
 - Wall: all pictures at once, in the row count that makes them biggest, below the
   list on vertical TVs. It stands still: the highlight that stepped through the
   items was removed in 0.13.3 at Bob's request. Don't bring it back.
-- No logo or headline on these screens (0.13.2, Bob's request): one centered
-  footer line at the very bottom, split over the two TVs: the `footer_message`
-  setting on the belt screen, "We accept" on the wall screen. Screen meta
+- No logo or headline on these screens (0.13.2, Bob's request): a footer
+  at the very bottom, split over the two TVs: the `footer_message` setting on the
+  belt screen (0.13.4: twice as tall, logo at both ends, two lines on vertical
+  TVs), one "We accept" line on the wall screen. Screen meta
   `_cmb_footer` ('' = by layout, `message`, `payment`) swaps them. `fitFooter()`
   sizes it. Plain menu screens keep the logo on top and the payment bar.
 - Sold-out items and items with no photo are never pictured. With nothing to

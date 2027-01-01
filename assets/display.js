@@ -258,7 +258,7 @@
 			body.appendChild(el('div', 'cmb-wall'));
 			wrap.appendChild(body);
 		}
-		var foot = withFooter ? buildFooter() : buildPaymentBar();
+		var foot = withFooter ? buildFooter(portrait) : buildPaymentBar();
 		if (foot) wrap.appendChild(foot);
 
 		root.innerHTML = '';
@@ -400,23 +400,43 @@
 		return bar;
 	}
 
-	/* Footer of a screen with pictures: one centered line, either the message
-	   or "We accept", so the two TVs share them. */
-	function buildFooter() {
+	/* Footer of a screen with pictures: the message between two logos (twice as
+	   tall), or the "We accept" line, so the two TVs share them. */
+	function buildFooter(portrait) {
 		var message = state.brand.footer_message;
-		var line = state.screen.footer === 'payment' ? buildPaymentBar()
-			: (message ? el('div', 'cmb-foot-message', message) : null);
-		if (!line) return null;
-		var foot = el('footer', 'cmb-foot');
-		foot.appendChild(line);
+		var foot;
+		if (state.screen.footer === 'payment') {
+			var pay = buildPaymentBar();
+			if (!pay) return null;
+			foot = el('footer', 'cmb-foot');
+			foot.appendChild(pay);
+			return foot;
+		}
+		if (!message) return null;
+		foot = el('footer', 'cmb-foot is-message' + (portrait ? ' is-portrait' : ''));
+		foot.appendChild(el('div', 'cmb-foot-message', message));
+		if (state.brand.logo) {
+			foot.insertBefore(footLogo(), foot.firstChild);
+			foot.appendChild(footLogo());
+		}
 		return foot;
 	}
 
-	/* As large as fits on one line. */
+	function footLogo() {
+		var img = el('img', 'cmb-foot-logo');
+		img.alt = '';
+		img.onload = function () { fitAgain(); };
+		img.src = state.brand.logo;
+		return img;
+	}
+
+	/* As large as fits: on one line, or two for the message on a vertical TV. */
 	function fitFooter(foot) {
-		for (var size = 3.8; size > 1.4; size -= 0.1) {
+		var message = foot.querySelector('.cmb-foot-message');
+		for (var size = message ? 4.6 : 3.8; size > 1.4; size -= 0.1) {
 			foot.style.fontSize = size + 'vmin';
-			if (foot.firstChild.offsetWidth <= foot.clientWidth * 0.97) return;
+			if (message ? message.scrollWidth <= message.clientWidth && message.offsetHeight <= foot.clientHeight
+				: foot.firstChild.offsetWidth <= foot.clientWidth * 0.97) return;
 		}
 	}
 
@@ -499,6 +519,8 @@
 				renderedKey = '';
 				renderMenu();
 			} else {
+				var foot = root.querySelector('.cmb-foot');
+				if (foot) fitFooter(foot);
 				fit(slots);
 			}
 		}, 100);

@@ -7,7 +7,7 @@ const R = require('path').join(__dirname, '../assets/');
 
 const pic = c => 'https://cdn.t/' + c + '.svg';
 const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="600" height="600" fill="teal"/></svg>';
-const brand = { bg: '#10261a', panel: '#2a5335', text: '#fff', accent: '#fff', soldout: '#e5484d', logo: pic('logo'), footer_message: 'Proceeds go to Your School Music Boosters', payment: { label: 'We accept', types: ['Cash', 'Credit & Debit', 'Apple Pay', 'Google Pay'] }, closed_image: '' };
+const brand = { bg: '#10261a', panel: '#2a5335', text: '#fff', accent: '#fff', soldout: '#e5484d', logo: pic('logo'), footer_message: 'Sales benefit the Your School Instrumental Music Boosters • Thank you!', payment: { label: 'We accept', types: ['Cash', 'Credit & Debit', 'Apple Pay', 'Google Pay'] }, closed_image: '' };
 const list = (from, n, word) => Array.from({ length: n }, (_, i) => ({
 	id: from + i, name: word + ' ' + (i + 1), price_cents: 300, price_display: '$3', sold_out: false,
 	image: pic(from + i), image_portrait: pic(from + i), image_tile: pic(from + i)
@@ -69,12 +69,16 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
 			return apart && inside && pics.bottom <= innerHeight && foot <= innerHeight + 1;
 		});
 		const foot = () => p.evaluate(() => {
-			const f = document.querySelector('.cmb-foot'), r = f.getBoundingClientRect(), c = f.firstChild.getBoundingClientRect();
-			const fits = !document.querySelector('.cmb-header') && f.children.length === 1 && r.bottom > innerHeight - 30 && r.bottom <= innerHeight && c.height < 60 && c.left > 0 && c.right < innerWidth && Math.abs(c.left + c.right - innerWidth) < 4;
-			return fits ? f.textContent.slice(0, 9) : 'bad layout';
+			const box = e => e.getBoundingClientRect(), f = document.querySelector('.cmb-foot'), r = box(f);
+			const text = f.querySelector('.cmb-foot-message, .cmb-payments'), c = box(text), logos = [...f.querySelectorAll('img')];
+			let fits = !document.querySelector('.cmb-header') && r.bottom > innerHeight - 30 && r.bottom <= innerHeight && text.scrollWidth <= text.clientWidth && c.height <= r.height + 1 && Math.abs(c.left + c.right - innerWidth) < 4;
+			if (text.className === 'cmb-foot-message') fits = fits && logos.length === 2 && box(logos[0]).width > 50 && box(logos[0]).left < 30 && box(logos[1]).right > innerWidth - 30 && box(logos[0]).right < c.left && c.right < box(logos[1]).left && r.height > 90;
+			else fits = fits && !logos.length && r.height < 60;
+			return fits ? text.textContent.slice(0, 9) : 'bad layout';
 		});
-		const line = { message: 'Proceeds ', payment: 'We accept' };
-		ok(await foot() === line[state.footer], t + 'no header; one centered footer line');
+		const line = { message: 'Sales ben', payment: 'We accept' };
+		await p.waitForTimeout(500); // The footer text is fitted again once the logos have loaded.
+		ok(await foot() === line[state.footer], t + 'no header; footer fits, centered, message between two logos');
 		await live(() => { state.footer = state.footer === 'message' ? 'payment' : 'message'; });
 		ok(await foot() === line[state.footer], t + 'footers can be swapped');
 		const total = state.sections.reduce((n, s) => n + s.items.length, 0);

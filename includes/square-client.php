@@ -27,13 +27,18 @@ function cmb_settings() {
 		'brand_text'         => '#ffffff',
 		'brand_accent'       => '#ffffff',
 		'brand_soldout'      => '#e5484d',
-		'footer_message'     => 'Proceeds go to Strongsville Music Boosters', // Footer on screens with pictures.
+		'footer_message'     => 'Sales benefit the Strongsville Instrumental Music Boosters • Thank you!', // Footer on screens with pictures.
 		'payment_label'      => 'We accept',
 		'payment_types'      => '',  // One per line, e.g. Cash / Credit & Debit / Apple Pay.
 		'sales_for_editors'  => 0,   // Let Menu Editors open the sales tally page.
 	);
 	$saved = get_option( 'cmb_settings', array() );
-	return wp_parse_args( is_array( $saved ) ? $saved : array(), $defaults );
+	$saved = is_array( $saved ) ? $saved : array();
+	// The 0.13.2 wording, if Settings was saved with it untouched: use the new one.
+	if ( isset( $saved['footer_message'] ) && 'Proceeds go to Strongsville Music Boosters' === $saved['footer_message'] ) {
+		unset( $saved['footer_message'] );
+	}
+	return wp_parse_args( $saved, $defaults );
 }
 
 function cmb_square_token() {
