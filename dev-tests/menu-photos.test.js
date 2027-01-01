@@ -92,9 +92,9 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
 				return tr.scrollWidth + set >= innerWidth;
 			}), t + 'no gap when the belt starts over');
 		} else {
-			const lit = () => p.evaluate(() => [document.querySelectorAll('.cmb-wall-tile.is-lit').length, document.querySelector('.cmb-item.is-lit .cmb-item-name').textContent]);
-			const a = await lit(); await p.waitForTimeout(3100); const b = await lit();
-			ok(a[0] === 1 && b[0] === 1 && a[1] !== b[1], t + 'one picture at a time lights its line');
+			const look = () => p.evaluate(() => document.getElementById('cmb-root').innerHTML);
+			const a = await look(); await p.waitForTimeout(3500);
+			ok(await look() === a, t + 'the wall stands still');
 		}
 
 		const before = await font();

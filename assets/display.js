@@ -142,7 +142,6 @@
 	// With neither, a red text sign. Turning it off re-renders from scratch.
 	function renderClosed() {
 		stopSlides();
-		stopWall();
 		var pic = state.screen.type === 'media' ? state.brand.logo : state.brand.closed_image;
 		var portrait = window.innerHeight > window.innerWidth;
 		var key = JSON.stringify(['closed', pic, portrait]);
@@ -207,7 +206,6 @@
 		var key = JSON.stringify([state.sections, state.screen.headline, state.screen.menu_photos, state.screen.footer, state.brand, portrait]);
 		if (key === renderedKey) return;
 		renderedKey = key;
-		stopWall();
 
 		var pics = menuPictures();
 		var layout = pics.length ? state.screen.menu_photos : '';
@@ -235,7 +233,6 @@
 				var list = el('ul', 'cmb-items');
 				section.items.forEach(function (item) {
 					var li = el('li', 'cmb-item' + (item.sold_out ? ' is-sold-out' : ''));
-					li.setAttribute('data-id', item.id);
 					var line = el('div', 'cmb-item-line');
 					line.appendChild(el('span', 'cmb-item-name', item.name));
 					line.appendChild(el('span', 'cmb-item-dots'));
@@ -268,7 +265,7 @@
 		root.appendChild(wrap);
 		if (withFooter && foot) fitFooter(foot);
 		fit(slots);
-		if (layout === 'wall') startWall(wrap, pics);
+		if (layout === 'wall') buildWall(wrap, pics);
 	}
 
 	/* ---------------- pictures on the menu screen ---------------- */
@@ -330,22 +327,15 @@
 		return belt;
 	}
 
-	/* Picture wall: every picture at once, in the rows that make them biggest.
-	   They take turns stepping forward while their line on the list lights up. */
-	var wallTimer = null;
-	function stopWall() {
-		clearInterval(wallTimer);
-		wallTimer = null;
-	}
-
-	function startWall(wrap, pics) {
+	/* Picture wall: every picture at once, in the rows that make them biggest. */
+	function buildWall(wrap, pics) {
 		var wall = wrap.querySelector('.cmb-wall');
 		var n = pics.length, best = 0, rows = 1;
 		for (var r = 1; r <= n; r++) {
 			var side = Math.min(wall.clientWidth / Math.ceil(n / r), wall.clientHeight / r);
 			if (side > best) { best = side; rows = r; }
 		}
-		var tiles = [], k = 0;
+		var k = 0;
 		for (var y = 0; y < rows; y++) {
 			var row = el('div', 'cmb-wall-row');
 			var count = Math.ceil((n - k) / (rows - y));
@@ -353,21 +343,9 @@
 				var tile = el('div', 'cmb-wall-tile');
 				tile.appendChild(picture(pics[k]));
 				row.appendChild(tile);
-				tiles.push(tile);
 			}
 			wall.appendChild(row);
 		}
-		var on = -1;
-		function next() {
-			on = (on + 1) % n;
-			tiles.forEach(function (t, i) { t.classList.toggle('is-lit', i === on); });
-			var lines = wrap.querySelectorAll('.cmb-item');
-			for (var i = 0; i < lines.length; i++) {
-				lines[i].classList.toggle('is-lit', lines[i].getAttribute('data-id') === String(pics[on].id));
-			}
-		}
-		next();
-		wallTimer = setInterval(next, 3000);
 	}
 
 	/* With the belt there is less height, so on a horizontal TV a long section
@@ -535,7 +513,6 @@
 		prefetchMedia(slides.map(slideUrl));
 		if (key === renderedKey) return;
 		renderedKey = key;
-		stopWall();
 		document.documentElement.style.fontSize = (Math.min(window.innerWidth, window.innerHeight) / 40) + 'px';
 
 		if (!root.querySelector('.cmb-stage')) {

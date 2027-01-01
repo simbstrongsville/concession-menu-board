@@ -187,8 +187,9 @@ routes. Every page has a `?cmb_…=` fallback for sites without pretty links.
   the same spot after a re-render. `TILE` in display.js must match
   `.cmb-belt-tile` in display.css. Horizontal TVs give a long section extra
   columns (`columnSplits()`), only with the belt.
-- Wall: all pictures at once, in the row count that makes them biggest; every
-  3 s one steps forward and its list line lights up. Below the list on vertical TVs.
+- Wall: all pictures at once, in the row count that makes them biggest, below the
+  list on vertical TVs. It stands still: the highlight that stepped through the
+  items was removed in 0.13.3 at Bob's request. Don't bring it back.
 - No logo or headline on these screens (0.13.2, Bob's request): one centered
   footer line at the very bottom, split over the two TVs: the `footer_message`
   setting on the belt screen, "We accept" on the wall screen. Screen meta

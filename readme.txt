@@ -235,3 +235,7 @@ The conveyor belt no longer shows names and prices under the pictures. They are 
 == Footer on the picture screens (0.13.2) ==
 
 Screens with the conveyor belt or picture wall no longer have a logo and headline at the top, so the list and pictures are bigger. Each has one line along the bottom instead: "Proceeds go to Strongsville Music Boosters" with the conveyor belt, and "We accept" with the payment types with the picture wall. To swap them, open the screen under Menu Board > Screens and choose under "Footer". Change the wording under Menu Board > Settings.
+
+== Picture wall stands still (0.13.3) ==
+
+The names and pictures on the picture wall no longer light up one after the other.
